@@ -30,10 +30,17 @@
 .store-link{display:block;text-align:center;text-decoration:none;margin-top:16px;padding:14px;border-radius:16px}
 hr{border:0;border-top:1px solid #d9c7ec;margin:24px 0}
 #paymentPreview{margin-top:16px}
+.back-arrow{display:grid;place-items:center;width:44px;height:44px;padding:10px;margin:12px 0 4px;border-radius:15px;background:#e9dff7;color:#573091;transition:background .2s,transform .2s}
+.back-arrow svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.back-arrow:hover{background:#dac8f0;transform:translateX(-2px)}
+.dark .back-arrow{background:#49315f;color:#e5d1ff}
+@media(prefers-reduced-motion:reduce){.back-arrow{transition:none}}
 </style></head><body><main>
 <header><div class="brand"><span class="logo">F</span>FlopBank</div><button id="menu" class="icon" hidden aria-label="Abrir menu"><span class="menu-lines"></span></button></header>
 <div class="notice">Demonstração pública com FlopDollars fictícios. Use dados inventados. Os perfis não têm login privado.</div>
 <div id="message" class="notice" role="status" hidden></div>
+<button id="back" class="back-arrow" aria-label="Voltar" title="Voltar" hidden>
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5-7 7 7 7M7 12h13"/></svg></button>
 <section data-page="access" class="page card">
 <h1>Bem-vindo ao FlopBank</h1><p class="muted">Crie um perfil de teste ou abra um CDP já cadastrado.</p>
 <div class="between"><button id="register" class="secondary">Criar perfil</button><button id="login" class="secondary">Abrir perfil</button></div>
@@ -64,11 +71,16 @@ hr{border:0;border-top:1px solid #d9c7ec;margin:24px 0}
 <div id="cardVisual" class="card-visual" hidden><div class="between"><strong>FlopBank</strong><span class="chip"></span></div><strong>•••• •••• •••• 1234</strong><div class="between"><small>DEMONSTRAÇÃO</small><b>FlopDollar</b></div></div></section>
 <section data-page="account" class="page card" hidden><h1>Conta</h1><div id="accountInfo"></div><button class="secondary wide" data-go="switch">Trocar de conta</button><button id="logout" class="danger wide">Sair da conta</button></section>
 <section data-page="switch" class="page card" hidden><h1>Trocar de conta</h1><div id="profiles"></div><button id="add" class="wide">Adicionar perfil</button></section>
+<section data-page="generator" class="page card" hidden>
+<h1>✨ Gerador de FLD</h1><p class="muted">Adicione FlopDollars fictícios ao seu saldo de demonstração.</p>
+<form id="generateForm"><label for="generateAmount">Quantidade de FLD</label>
+<input id="generateAmount" type="number" min="1" max="10000" step="1" value="100" required>
+<button class="wide">Adicionar FLD</button></form></section>
 <section data-page="settings" class="page card" hidden><h1>Configurações</h1>
 <label class="setting">Tema escuro <input id="dark" type="checkbox"></label><label class="setting">Animações <input id="motion" type="checkbox" checked></label></section>
-<button id="back" class="secondary wide" hidden>← Voltar ao banco</button>
+
 </main>
-<div id="shade" class="shade" hidden></div><aside id="drawer" class="drawer" hidden><h2>Menu</h2><button data-go="account">Conta</button><button data-go="settings">Configurações</button><button id="closeMenu" class="secondary">Fechar</button></aside>
+<div id="shade" class="shade" hidden></div><aside id="drawer" class="drawer" hidden><h2>Menu</h2><button data-go="account">Conta</button><button data-go="generator">Gerador de FLD</button><button data-go="settings">Configurações</button><button id="closeMenu" class="secondary">Fechar</button></aside>
 <dialog id="poxSuccess" class="pox-success" aria-labelledby="successTitle" aria-describedby="successRecipient">
   <div class="success-art" id="successArt" aria-hidden="true">
     <div class="success-halo"></div><div class="success-circle"></div>
@@ -108,7 +120,7 @@ function showPoxSuccess(amount,destination){
 }
 function msg(s,error=false){$('message').textContent=s;$('message').className='notice'+(error?' error':'');$('message').hidden=!s}
 function menu(open){$('drawer').hidden=!open;$('shade').hidden=!open}
-function show(page){current=page;document.querySelectorAll('[data-page]').forEach(el=>el.hidden=el.dataset.page!==page);$('menu').hidden=!active||page==='access';$('back').hidden=['access','bank'].includes(page);menu(false);msg('')}
+function show(page){current=page;document.querySelectorAll('[data-page]').forEach(el=>el.hidden=el.dataset.page!==page);$('menu').hidden=!active||page==='access';$('back').hidden=page==='bank'||(page==='access'&&!active);menu(false);msg('')}
 async function api(path,data){const r=await fetch(path,data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{});const j=await r.json();if(!r.ok)throw Error(j.erro||'Falha na operação.');return j}
 function profiles(){try{return JSON.parse(localStorage.getItem('flopProfiles')||'[]')}catch(e){return []}}
 function remember(cdp){let p=profiles();if(!p.includes(cdp))p.push(cdp);localStorage.setItem('flopProfiles',JSON.stringify(p));localStorage.setItem('flopActive',cdp);active=cdp}
@@ -120,7 +132,7 @@ function render(){
   $('requestCard').disabled=state.cartao;$('requestCard').textContent=state.cartao?'Cartão já solicitado':'Solicitar cartão';
   const a=$('accountInfo');a.replaceChildren();row(a,'Nome · '+state.nome);row(a,'CDP · '+state.cdp);if(state.email)row(a,'E-mail · '+state.email);
   const h=$('movements');h.replaceChildren();if(!state.movimentos.length)row(h,'Nenhuma movimentação ainda.');
-  state.movimentos.forEach(m=>row(h,(m.destino===active?'Recebido de ':'Enviado para ')+(m.destino===active?m.origem:m.destino)+' · '+(m.destino===active?'+':'−')+money(m.valor)+' · '+new Date(m.data).toLocaleString('pt-BR')));
+  state.movimentos.forEach(m=>m.tipo==='geracao'?row(h,'Gerador · +'+money(m.valor)+' · '+new Date(m.data).toLocaleString('pt-BR')):row(h,(m.destino===active?'Recebido de ':'Enviado para ')+(m.destino===active?(m.nome_origem||'Conta desconhecida'):(m.nome_destino||m.destino==='Tesouro FlopBank'&&'Tesouro FlopBank'||'Conta desconhecida'))+' · '+(m.destino===active?'+':'−')+money(m.valor)+' · '+new Date(m.data).toLocaleString('pt-BR')));
 }
 async function refresh(){if(!active)return;const id=active;const s=await api('/api/conta?cdp='+encodeURIComponent(id));if(id===active){state=s;render()}}
 function accessMode(create){creating=create;$('nameField').hidden=!create;$('emailField').hidden=!create;$('name').required=create;$('accessAction').textContent=create?'Criar perfil':'Abrir perfil';$('register').disabled=create;$('login').disabled=!create}
@@ -164,6 +176,14 @@ try{
   const order=await api('/api/pagar',{codigo:paymentOrder.codigo,cdp:active});
   paymentOrder=null;$('paymentPreview').hidden=true;$('codeForm').reset();
   showPoxSuccess(order.total,'FlopFashion');await refresh();
+}catch(err){msg(err.message,true)}finally{busy=false}};
+
+
+$('generateForm').onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;
+try{
+  const amount=Number($('generateAmount').value);
+  await api('/api/gerar-fld',{cdp:active,quantidade:amount});
+  await refresh();msg('FlopDollars adicionados ao saldo!');
 }catch(err){msg(err.message,true)}finally{busy=false}};
 
 setInterval(()=>{if(active&&!busy)refresh().catch(()=>{})},3000);

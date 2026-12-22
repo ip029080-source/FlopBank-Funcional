@@ -52,6 +52,8 @@ def initialize():
         query(db, """CREATE TABLE IF NOT EXISTS pox (
             id TEXT PRIMARY KEY, origem TEXT NOT NULL, destino TEXT NOT NULL,
             valor BIGINT NOT NULL, data TEXT NOT NULL)""")
+        query(db, """CREATE TABLE IF NOT EXISTS geracoes_fld (
+            id TEXT PRIMARY KEY, cdp TEXT NOT NULL, valor BIGINT NOT NULL, data TEXT NOT NULL)""")
         query(db, """CREATE TABLE IF NOT EXISTS pedidos_flop (
             id TEXT PRIMARY KEY, itens TEXT NOT NULL, total BIGINT NOT NULL,
             estado TEXT NOT NULL, criado_em TEXT NOT NULL,
@@ -179,19 +181,40 @@ def transfer(data):
     return {"ok": True}
 
 
+def generate_fld(data):
+    cdp = normalize(data.get("cdp", ""))
+    quantity = data.get("quantidade")
+    if type(quantity) is not int or not 1 <= quantity <= 10000:
+        raise ValueError("Escolha entre 1 e 10.000 FLD.")
+    amount = quantity * 100
+    with LOCK, database() as db:
+        updated = query(db, "UPDATE contas SET saldo=saldo+? WHERE cdp=?", (amount, cdp))
+        if updated.rowcount != 1:
+            raise ValueError("Perfil não encontrado.")
+        query(db, "INSERT INTO geracoes_fld (id,cdp,valor,data) VALUES (?,?,?,?)",
+              (str(uuid.uuid4()), cdp, amount, now()))
+    return {"ok": True}
+
+
 def account(cdp):
     cdp = normalize(cdp)
     with LOCK, database() as db:
         row = query(db, "SELECT cdp,nome,email,saldo,cartao FROM contas WHERE cdp=?", (cdp,)).fetchone()
         if not row:
             raise ValueError("CDP não encontrado nesta demonstração.")
-        movements = query(db, """SELECT origem,destino,valor,data FROM pox
-            WHERE origem=? OR destino=? ORDER BY data DESC LIMIT 100""", (cdp, cdp)).fetchall()
+        movements = query(db, """SELECT p.origem,p.destino,p.valor,p.data,
+            remetente.nome,recebedor.nome FROM pox p
+            LEFT JOIN contas remetente ON remetente.cdp=p.origem
+            LEFT JOIN contas recebedor ON recebedor.cdp=p.destino
+            WHERE p.origem=? OR p.destino=? ORDER BY p.data DESC LIMIT 100""", (cdp, cdp)).fetchall()
         purchases = query(db, """SELECT id,total,pago_em FROM pedidos_flop
             WHERE pagador=? AND estado='pago' ORDER BY pago_em DESC LIMIT 100""", (cdp,)).fetchall()
-    entries = [dict(zip(("origem", "destino", "valor", "data"), m)) for m in movements]
+        grants = query(db, """SELECT valor,data FROM geracoes_fld
+            WHERE cdp=? ORDER BY data DESC LIMIT 100""", (cdp,)).fetchall()
+    entries = [dict(zip(("origem", "destino", "valor", "data", "nome_origem", "nome_destino"), m)) for m in movements]
     entries.extend({"origem": cdp, "destino": "Tesouro FlopBank", "valor": p[1],
                     "data": p[2], "tipo": "compra", "referencia": p[0]} for p in purchases)
+    entries.extend({"tipo": "geracao", "valor": g[0], "data": g[1]} for g in grants)
     entries.sort(key=lambda m: m["data"], reverse=True)
     return {"cdp": row[0], "nome": row[1], "email": row[2], "saldo": row[3],
             "cartao": bool(row[4]), "movimentos": entries[:100]}
@@ -242,7 +265,7 @@ class Handler(BaseHTTPRequestHandler):
             if not isinstance(data, dict):
                 raise ValueError("Pedido inválido.")
             actions = {"/api/criar": create, "/api/pox": transfer, "/api/cartao": request_card,
-                       "/api/pedidos": create_order, "/api/pagar": pay_order}
+                       "/api/pedidos": create_order, "/api/pagar": pay_order, "/api/gerar-fld": generate_fld}
             if self.path not in actions:
                 return self.reply(404, {"erro": "Página não encontrada."})
             return self.reply(200, actions[self.path](data))
