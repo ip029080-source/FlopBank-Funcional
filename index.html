@@ -27,6 +27,9 @@
 .no-motion .pox-success::backdrop{animation:none!important}
 .no-motion .success-check path{stroke-dashoffset:0}.no-motion .spark{display:none}
 @media(prefers-reduced-motion:reduce){.success-check path{stroke-dashoffset:0}.spark{display:none}.pox-success::backdrop{animation:none}}
+.store-link{display:block;text-align:center;text-decoration:none;margin-top:16px;padding:14px;border-radius:16px}
+hr{border:0;border-top:1px solid #d9c7ec;margin:24px 0}
+#paymentPreview{margin-top:16px}
 </style></head><body><main>
 <header><div class="brand"><span class="logo">F</span>FlopBank</div><button id="menu" class="icon" hidden aria-label="Abrir menu"><span class="menu-lines"></span></button></header>
 <div class="notice">Demonstração pública com FlopDollars fictícios. Use dados inventados. Os perfis não têm login privado.</div>
@@ -46,11 +49,15 @@
 <button class="shortcut" data-go="pox" aria-label="Pox" title="Pox"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 10-13h-7z"/></svg></button>
 <button class="shortcut" data-go="request" aria-label="Solicitar cartão" title="Solicitar cartão"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20M6 15h4"/></svg></button>
 <button class="shortcut" data-go="virtual" aria-label="Cartão virtual" title="Cartão virtual"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="m15 9 1 2 2 1-2 1-1 2-1-2-2-1 2-1z"/></svg></button>
-</div></section>
+</div><a class="secondary wide store-link" href="/loja">Visitar FlopFashion</a></section>
 <section data-page="pox" class="page card" hidden><h1>⚡ Pox</h1><p class="muted">Envie FlopDollars pelo CDP fictício.</p>
 <form id="poxForm"><label for="destination">CDP do destinatário</label><input id="destination" required inputmode="numeric" maxlength="14" placeholder="000.000.000-00">
-<label for="amount">Valor em FD</label><input id="amount" type="number" min="0.01" max="1000000" step="0.01" required>
-<button class="wide">Confirmar Pox</button></form></section>
+<label for="amount">Valor em FLD</label><input id="amount" type="number" min="0.01" max="1000000" step="0.01" required>
+<button class="wide">Confirmar Pox</button></form>
+<hr><h2>Pagar Copia e Cola</h2><p class="muted">Cole o código FlopPay criado pela loja.</p>
+<form id="codeForm"><label for="paymentCode">Código da compra</label><input id="paymentCode" required placeholder="FLOPPAY1:...">
+<button class="wide secondary">Consultar compra</button></form>
+<div id="paymentPreview" hidden><div id="paymentInfo"></div><button id="confirmPayment" class="wide">Confirmar pagamento</button></div></section>
 <section data-page="statement" class="page card" hidden><h1>Extrato</h1><div id="movements"></div></section>
 <section data-page="request" class="page card" hidden><h1>Solicitar cartão</h1><p class="muted">Solicitação de cartão fictício.</p><button id="requestCard" class="wide">Solicitar cartão</button></section>
 <section data-page="virtual" class="page card" hidden><h1>Cartão virtual</h1><p id="noCard">Você não tem cartão no momento.</p>
@@ -81,7 +88,7 @@ function formatCdp(value){
 }
 ['cdp','destination'].forEach(id=>$(id).addEventListener('input',e=>{e.target.value=formatCdp(e.target.value)}));
 let active=localStorage.getItem('flopActive')||'', current='access', state=null, creating=true, busy=false;
-const money=n=>new Intl.NumberFormat('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}).format(n/100)+' FD';
+const money=n=>new Intl.NumberFormat('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}).format(n/100)+' FLD';
 function showPoxSuccess(amount,destination){
   const dialog=$('poxSuccess'), art=$('successArt');
   art.querySelectorAll('.spark').forEach(el=>el.remove());
@@ -140,5 +147,24 @@ $('dark').checked=localStorage.getItem('flopDark')==='1';$('motion').checked=loc
 ['dark','motion'].forEach(id=>$(id).onchange=()=>{appearance();localStorage.setItem('flopDark',$('dark').checked?'1':'0');localStorage.setItem('flopMotion',$('motion').checked?'1':'0')});
 accessMode(true);$('localProfiles').hidden=!profiles().length;
 if(active){refresh().then(()=>show('bank')).catch(()=>{active='';localStorage.removeItem('flopActive');show('access')})}
+
+let paymentOrder=null;
+$('paymentCode').addEventListener('input',()=>{paymentOrder=null;$('paymentPreview').hidden=true});
+$('codeForm').onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;paymentOrder=null;$('paymentPreview').hidden=true;
+try{
+  const order=await api('/api/pedido?codigo='+encodeURIComponent($('paymentCode').value.trim()));
+  if(order.estado!=='pendente')throw Error('Esta compra já foi paga.');
+  paymentOrder=order;
+  const info=$('paymentInfo');info.replaceChildren();row(info,order.loja+' · '+order.id);
+  order.itens.forEach(p=>row(info,p.nome+' · '+p.size+' × '+p.qty));
+  row(info,'Total · '+money(order.total));$('paymentPreview').hidden=false;msg('');
+}catch(err){msg(err.message,true)}finally{busy=false}};
+$('confirmPayment').onclick=async()=>{if(busy||!paymentOrder||!active)return;busy=true;
+try{
+  const order=await api('/api/pagar',{codigo:paymentOrder.codigo,cdp:active});
+  paymentOrder=null;$('paymentPreview').hidden=true;$('codeForm').reset();
+  showPoxSuccess(order.total,'FlopFashion');await refresh();
+}catch(err){msg(err.message,true)}finally{busy=false}};
+
 setInterval(()=>{if(active&&!busy)refresh().catch(()=>{})},3000);
 </script></body></html>
