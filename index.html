@@ -119,6 +119,55 @@ body.theme-dourado .premium-card{background:linear-gradient(125deg,#4b3318,#946b
  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
  .success-check path{stroke-dashoffset:0!important}.spark{display:none!important}
 }
+body.theme-lilas{--t-bg:#f6f2fc;--t-surface:#ffffff;--t-soft:#eee4fc;--t-accent:#6535ab;--t-deep:#40206c;--t-ink:#302044;--t-muted:#705c80;--t-line:#ded0ed;--t-shine:#d5b3f4;}
+body.theme-rosa{--t-bg:#fff0f5;--t-surface:#fffafd;--t-soft:#f9ddeb;--t-accent:#a83370;--t-deep:#72204d;--t-ink:#421e35;--t-muted:#82536d;--t-line:#eac3d7;--t-shine:#f3a6ca;}
+body.theme-oceano{--t-bg:#eaf6fb;--t-surface:#f7fdff;--t-soft:#d5edf5;--t-accent:#176c94;--t-deep:#10465f;--t-ink:#17364a;--t-muted:#476b7e;--t-line:#b8d9e7;--t-shine:#84d5ed;}
+body.theme-dourado{--t-bg:#faf3df;--t-surface:#fffaf0;--t-soft:#f1e3bc;--t-accent:#856016;--t-deep:#594010;--t-ink:#41331b;--t-muted:#766344;--t-line:#e3d2a8;--t-shine:#e8c46e;}
+
+body.dark[class*="theme-"]{
+ --t-bg:color-mix(in srgb,var(--t-deep) 30%,#17151d);
+ --t-surface:color-mix(in srgb,var(--t-deep) 24%,#26222e);
+ --t-soft:color-mix(in srgb,var(--t-accent) 28%,#2a2531);
+ --t-ink:#f7f0fa;--t-muted:#d4c6db;--t-line:color-mix(in srgb,var(--t-accent) 45%,#443c4d);
+}
+body[class*="theme-"]{background:var(--t-bg);color:var(--t-ink);accent-color:var(--t-accent)}
+body[class*="theme-"] .card,body[class*="theme-"] .drawer,body[class*="theme-"] dialog,
+body[class*="theme-"] .pox-success{background:var(--t-surface);color:var(--t-ink);border-color:var(--t-line)}
+body[class*="theme-"] .muted,body[class*="theme-"] .success-recipient{color:var(--t-muted)}
+body[class*="theme-"] .notice,body[class*="theme-"] .secondary,body[class*="theme-"] .icon,
+body[class*="theme-"] .back-arrow,body[class*="theme-"] .shortcut,body[class*="theme-"] .pox-choice,
+body[class*="theme-"] .contact-result,body[class*="theme-"] .selected-contact{
+ background:var(--t-soft);color:var(--t-ink);border-color:var(--t-line)}
+body[class*="theme-"] .notice.error,body[class*="theme-"] .danger{background:#ffe2e4;color:#812536}
+body[class*="theme-"] button:not(.secondary):not(.shortcut):not(.icon):not(.back-arrow):not(.pox-choice):not(.contact-result):not(.danger):not(.hero),
+body[class*="theme-"] .logo,body[class*="theme-"] .contact-avatar{background:var(--t-accent);color:white}
+body[class*="theme-"] .hero,body[class*="theme-"] .premium-card,
+body[class*="theme-"] .wallet-pocket{background:linear-gradient(125deg,var(--t-deep),var(--t-accent) 65%,var(--t-shine));color:white}
+body[class*="theme-"] .hero:after{background:var(--t-shine)}
+body[class*="theme-"] .savings-balance{background:linear-gradient(135deg,var(--t-soft),var(--t-shine));color:var(--t-deep)}
+body[class*="theme-"] input:not([type=checkbox]),body[class*="theme-"] select{
+ background:var(--t-surface);color:var(--t-ink);border:1px solid var(--t-line)}
+body[class*="theme-"] .row,body[class*="theme-"] hr{border-color:var(--t-line)}
+body[class*="theme-"] .success-amount,body[class*="theme-"] .success-kicker{color:var(--t-accent)}
+body.dark[class*="theme-"] .success-amount,body.dark[class*="theme-"] .success-kicker{color:var(--t-shine)}
+body[class*="theme-"] .success-circle,body[class*="theme-"] .incoming-toast{
+ background:linear-gradient(125deg,var(--t-deep),var(--t-accent));color:white}
+body[class*="theme-"] :focus-visible{outline-color:var(--t-accent)}
+
+.savings-heading{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.savings-heading h1,.savings-heading p{margin:0}
+.savings-emoji{display:grid;place-items:center;width:52px;height:52px;border-radius:18px;background:var(--t-soft);font-size:28px;flex:none}
+.savings-hero{position:relative;overflow:hidden;min-height:120px;align-content:center;padding:22px}
+.savings-hero strong{position:relative;z-index:1;overflow-wrap:anywhere}
+.savings-coins{position:absolute;right:20px;top:6px;font-size:65px;opacity:.25;animation:coinFloat 3s ease-in-out infinite}
+@keyframes coinFloat{50%{transform:translateY(5px) rotate(8deg)}}
+.savings-buttons{gap:12px;margin-top:18px}
+.savings-buttons button{display:flex;align-items:center;justify-content:center;gap:7px}
+.savings-buttons button span{font-size:21px;line-height:1}
+.savings-dialog{text-align:left}.savings-dialog .muted{margin-bottom:12px}
+#savingsError{margin:10px 0}
+.no-motion .savings-coins{animation:none}
+@media(prefers-reduced-motion:reduce){.savings-coins{animation:none!important}}
 </style></head><body><main>
 <header><div class="brand"><span class="logo">F</span>FlopBank</div><button id="menu" class="icon" hidden aria-label="Abrir menu"><span class="menu-lines"></span></button></header>
 <div class="notice">Demonstração pública com FlopDollars fictícios. Use dados inventados. Os perfis não têm login privado.</div>
@@ -192,13 +241,14 @@ body.theme-dourado .premium-card{background:linear-gradient(125deg,#4b3318,#946b
 <p id="tapStatus" class="muted" role="status" hidden></p>
 <p class="muted wallet-note">Demonstração visual. Esta página não realiza pagamentos NFC.</p>
 </div></section>
-<section data-page="savings" class="page card" hidden>
-<h1>🐷 Cofrinho</h1><p class="muted">Guarde FLD para seus objetivos e retire quando quiser.</p>
-<div class="savings-balance"><small>Guardado</small><strong id="savedAmount">—</strong></div>
-<form id="savingsForm"><label for="savingsAmount">Valor em FLD</label>
-<input id="savingsAmount" type="number" min="0.01" max="1000000" step="0.01" required>
-<div class="savings-actions"><button name="action" value="guardar">Guardar</button><button name="action" value="retirar" class="secondary">Retirar</button></div>
-</form></section>
+<section data-page="savings" class="page card savings-page" hidden>
+<div class="savings-heading"><span class="savings-emoji" aria-hidden="true">🐷</span><div><h1>Cofrinho</h1><p class="muted">Guarde seus FLD para seus objetivos.</p></div></div>
+<div class="savings-balance savings-hero"><small>Saldo no cofrinho</small><strong id="savedAmount">—</strong>
+<span class="savings-coins" aria-hidden="true">✦</span></div>
+<div class="savings-actions savings-buttons">
+<button id="addSavings"><span aria-hidden="true">＋</span> Adicionar</button>
+<button id="removeSavings" class="secondary"><span aria-hidden="true">−</span> Retirar</button>
+</div></section>
 <section data-page="account" class="page card" hidden><h1>Conta</h1><div id="accountInfo"></div><button class="secondary wide" data-go="switch">Trocar de conta</button><button id="logout" class="danger wide">Sair da conta</button></section>
 <section data-page="switch" class="page card" hidden><h1>Trocar de conta</h1><div id="profiles"></div><button id="add" class="wide">Adicionar perfil</button></section>
 <section data-page="generator" class="page card" hidden>
@@ -230,6 +280,19 @@ body.theme-dourado .premium-card{background:linear-gradient(125deg,#4b3318,#946b
 <p class="success-kicker">FlopBank</p><h2 id="receiptTitle">Comprovante</h2>
 <div id="receiptDetails"></div><form method="dialog"><button>Fechar</button></form></dialog>
 <div id="incomingToast" class="incoming-toast" role="status" hidden></div>
+<dialog id="savingsDialog" class="pox-success savings-dialog" aria-labelledby="savingsTitle">
+<h2 id="savingsTitle">Adicionar FLD</h2><p class="muted" id="savingsHint"></p>
+<form id="savingsForm"><label for="savingsAmount">Quanto em FLD?</label>
+<input id="savingsAmount" type="number" min="0.01" max="1000000" step="0.01" required>
+<p id="savingsError" class="notice error" role="alert" hidden></p>
+<button class="wide" id="savingsConfirm">Confirmar</button></form>
+<button id="cancelSavings" class="secondary wide">Cancelar</button></dialog>
+<dialog id="savingsSuccess" class="pox-success" aria-labelledby="savingsSuccessTitle">
+<div class="success-art" aria-hidden="true"><div class="success-halo"></div><div class="success-circle"></div>
+<svg class="success-check" viewBox="0 0 48 48"><path d="M10 25l10 10 19-22"/></svg></div>
+<p class="success-kicker">Cofrinho atualizado</p><h2 id="savingsSuccessTitle"></h2>
+<div class="success-amount" id="savingsSuccessAmount"></div>
+<form method="dialog"><button class="wide">Continuar</button></form></dialog>
 <script>
 const $=id=>document.getElementById(id);
 function formatCdp(value){
@@ -381,12 +444,28 @@ function checkIncoming(s){
   toast.textContent='Pox recebido de '+(m.nome_origem||'uma conta')+' · '+money(m.valor);
   toast.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.hidden=true,5000);playChime();
 }
+let savingsAction='guardar';
+function openSavings(action){
+  savingsAction=action;
+  const adding=action==='guardar';
+  $('savingsTitle').textContent=adding?'Adicionar ao cofrinho':'Retirar do cofrinho';
+  $('savingsHint').textContent=adding?'O valor sairá do saldo disponível.':'O valor voltará ao saldo disponível.';
+  $('savingsConfirm').textContent=adding?'Adicionar':'Retirar';
+  $('savingsForm').reset();$('savingsError').hidden=true;$('savingsDialog').showModal();
+  $('savingsAmount').focus();
+}
+$('addSavings').onclick=()=>openSavings('guardar');
+$('removeSavings').onclick=()=>openSavings('retirar');
+$('cancelSavings').onclick=()=>$('savingsDialog').close();
 $('savingsForm').onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;
 try{
   const valor=Math.round(Number($('savingsAmount').value)*100);
-  await api('/api/cofrinho',{cdp:active,valor,acao:e.submitter?.value||'guardar'});
-  e.target.reset();await refresh();msg('Cofrinho atualizado!');
-}catch(err){msg(err.message,true)}finally{busy=false}};
+  await api('/api/cofrinho',{cdp:active,valor,acao:savingsAction});
+  $('savingsDialog').close();
+  $('savingsSuccessTitle').textContent=savingsAction==='guardar'?'Valor adicionado!':'Valor retirado!';
+  $('savingsSuccessAmount').textContent=money(valor);
+  $('savingsSuccess').showModal();refresh().catch(()=>{});
+}catch(err){$('savingsError').textContent=err.message;$('savingsError').hidden=false}finally{busy=false}};
 const themes=['lilas','rosa','oceano','dourado'];
 function applyTheme(){themes.forEach(t=>document.body.classList.toggle('theme-'+t,$('theme').value===t))}
 $('theme').value=themes.includes(localStorage.getItem('flopTheme'))?localStorage.getItem('flopTheme'):'lilas';
