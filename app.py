@@ -13,6 +13,17 @@ from urllib.parse import parse_qs, urlparse
 ROOT = Path(__file__).resolve().parent
 DATABASE = os.environ.get("DATABASE_URL")
 LOCK = threading.Lock()
+SHOP = {
+    "pizza-tee": ("Camiseta Pizza", 35, ["P", "M", "G", "GG"]),
+    "galaxy-leggings": ("Legging Galáxia", 58, ["P", "M", "G", "GG"]),
+    "ruby-heels": ("Salto Rubi", 46, ["34", "35", "36", "37", "38", "39"]),
+    "tee": ("Camisa Migame", 32, ["P", "M", "G", "GG"]),
+    "hoodie": ("Moletom de Picles", 55, ["P", "M", "G", "GG"]),
+    "skirt": ("Calça Rosa Geek", 42, ["P", "M", "G"]),
+    "jacket": ("Salto Esquilo Unicórnio", 95, ["35", "36", "37", "38", "39", "40"]),
+    "tote": ("Bolsa Galinha Dourada", 64, ["Único"]),
+    "cap": ("Ponytail de la Grande Pink", 48, ["Único"]),
+}
 
 
 @contextmanager
@@ -41,6 +52,90 @@ def initialize():
         query(db, """CREATE TABLE IF NOT EXISTS pox (
             id TEXT PRIMARY KEY, origem TEXT NOT NULL, destino TEXT NOT NULL,
             valor BIGINT NOT NULL, data TEXT NOT NULL)""")
+        query(db, """CREATE TABLE IF NOT EXISTS pedidos_flop (
+            id TEXT PRIMARY KEY, itens TEXT NOT NULL, total BIGINT NOT NULL,
+            estado TEXT NOT NULL, criado_em TEXT NOT NULL,
+            pagador TEXT, pago_em TEXT)""")
+
+
+def now():
+    return datetime.now(timezone.utc).isoformat()
+
+
+def order_id(code):
+    code = str(code).strip().upper()
+    if code.startswith("FLOPPAY1:"):
+        code = code[9:]
+    if not re.fullmatch(r"FF-[0-9A-F]{32}", code):
+        raise ValueError("Código FlopPay inválido. Copie o código completo da loja.")
+    return code
+
+
+def create_order(data):
+    items = data.get("itens")
+    if not isinstance(items, list) or not 1 <= len(items) <= 50:
+        raise ValueError("A sacola precisa ter pelo menos uma peça.")
+    lines, total = [], 0
+    for item in items:
+        if not isinstance(item, dict):
+            raise ValueError("Peça inválida.")
+        product = SHOP.get(item.get("id"))
+        qty, size = item.get("qty"), item.get("size")
+        if not product or size not in product[2] or type(qty) is not int or not 1 <= qty <= 99:
+            raise ValueError("Confira as peças e quantidades.")
+        name, price, _ = product
+        total += price * 100 * qty
+        lines.append({"id": item["id"], "nome": name, "size": size,
+                      "qty": qty, "valor": price * 100})
+    if total > 100000000:
+        raise ValueError("O pedido excede o limite da demonstração.")
+    ident = "FF-" + uuid.uuid4().hex.upper()
+    with LOCK, database() as db:
+        query(db, """INSERT INTO pedidos_flop
+            (id,itens,total,estado,criado_em) VALUES (?,?,?,'pendente',?)""",
+              (ident, json.dumps(lines, ensure_ascii=False), total, now()))
+    return get_order(ident)
+
+
+def get_order(code):
+    ident = order_id(code)
+    with LOCK, database() as db:
+        row = query(db, """SELECT id,itens,total,estado,criado_em,pago_em
+            FROM pedidos_flop WHERE id=?""", (ident,)).fetchone()
+    if not row:
+        raise ValueError("Pedido FlopPay não encontrado.")
+    return {"id": row[0], "codigo": "FLOPPAY1:" + row[0], "loja": "FlopFashion",
+            "itens": json.loads(row[1]), "total": row[2], "estado": row[3],
+            "criado_em": row[4], "pago_em": row[5]}
+
+
+def pay_order(data):
+    ident = order_id(data.get("codigo", ""))
+    payer = normalize(data.get("cdp", ""))
+    with LOCK, database() as db:
+        row = query(db, "SELECT total,estado FROM pedidos_flop WHERE id=?", (ident,)).fetchone()
+        if not row:
+            raise ValueError("Pedido FlopPay não encontrado.")
+        amount, status = row
+        if status != "pendente":
+            raise ValueError("Este pedido já foi pago.")
+        stamp = now()
+        changed = query(db, """UPDATE pedidos_flop SET estado='pago',pagador=?,pago_em=?
+            WHERE id=? AND estado='pendente'""", (payer, stamp, ident))
+        if changed.rowcount != 1:
+            raise ValueError("Este pedido já foi pago.")
+        debit = query(db, "UPDATE contas SET saldo=saldo-? WHERE cdp=? AND saldo>=?",
+                      (amount, payer, amount))
+        if debit.rowcount != 1:
+            raise ValueError("Conta inexistente ou saldo insuficiente.")
+    return get_order(ident)
+
+
+def treasury():
+    with LOCK, database() as db:
+        row = query(db, """SELECT COALESCE(SUM(total),0),COUNT(*)
+            FROM pedidos_flop WHERE estado='pago'""").fetchone()
+    return {"saldo": int(row[0]), "compras": int(row[1])}
 
 
 def normalize(value):
@@ -92,9 +187,14 @@ def account(cdp):
             raise ValueError("CDP não encontrado nesta demonstração.")
         movements = query(db, """SELECT origem,destino,valor,data FROM pox
             WHERE origem=? OR destino=? ORDER BY data DESC LIMIT 100""", (cdp, cdp)).fetchall()
+        purchases = query(db, """SELECT id,total,pago_em FROM pedidos_flop
+            WHERE pagador=? AND estado='pago' ORDER BY pago_em DESC LIMIT 100""", (cdp,)).fetchall()
+    entries = [dict(zip(("origem", "destino", "valor", "data"), m)) for m in movements]
+    entries.extend({"origem": cdp, "destino": "Tesouro FlopBank", "valor": p[1],
+                    "data": p[2], "tipo": "compra", "referencia": p[0]} for p in purchases)
+    entries.sort(key=lambda m: m["data"], reverse=True)
     return {"cdp": row[0], "nome": row[1], "email": row[2], "saldo": row[3],
-            "cartao": bool(row[4]), "movimentos": [
-                dict(zip(("origem", "destino", "valor", "data"), m)) for m in movements]}
+            "cartao": bool(row[4]), "movimentos": entries[:100]}
 
 
 def request_card(data):
@@ -119,6 +219,12 @@ class Handler(BaseHTTPRequestHandler):
         try:
             if url.path == "/":
                 return self.reply(200, (ROOT / "index.html").read_bytes(), "text/html; charset=utf-8")
+            if url.path in ("/loja", "/loja/"):
+                return self.reply(200, (ROOT / "loja.html").read_bytes(), "text/html; charset=utf-8")
+            if url.path == "/api/pedido":
+                return self.reply(200, get_order(parse_qs(url.query).get("codigo", [""])[0]))
+            if url.path == "/api/tesouro":
+                return self.reply(200, treasury())
             if url.path == "/api/conta":
                 return self.reply(200, account(parse_qs(url.query).get("cdp", [""])[0]))
             return self.reply(404, {"erro": "Página não encontrada."})
@@ -135,7 +241,8 @@ class Handler(BaseHTTPRequestHandler):
             data = json.loads(self.rfile.read(size))
             if not isinstance(data, dict):
                 raise ValueError("Pedido inválido.")
-            actions = {"/api/criar": create, "/api/pox": transfer, "/api/cartao": request_card}
+            actions = {"/api/criar": create, "/api/pox": transfer, "/api/cartao": request_card,
+                       "/api/pedidos": create_order, "/api/pagar": pay_order}
             if self.path not in actions:
                 return self.reply(404, {"erro": "Página não encontrada."})
             return self.reply(200, actions[self.path](data))
