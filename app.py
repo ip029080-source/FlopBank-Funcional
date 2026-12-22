@@ -54,6 +54,8 @@ def initialize():
             valor BIGINT NOT NULL, data TEXT NOT NULL)""")
         query(db, """CREATE TABLE IF NOT EXISTS geracoes_fld (
             id TEXT PRIMARY KEY, cdp TEXT NOT NULL, valor BIGINT NOT NULL, data TEXT NOT NULL)""")
+        query(db, """CREATE TABLE IF NOT EXISTS cofrinhos (
+            cdp TEXT PRIMARY KEY, saldo BIGINT NOT NULL)""")
         query(db, """CREATE TABLE IF NOT EXISTS pedidos_flop (
             id TEXT PRIMARY KEY, itens TEXT NOT NULL, total BIGINT NOT NULL,
             estado TEXT NOT NULL, criado_em TEXT NOT NULL,
@@ -176,8 +178,35 @@ def transfer(data):
         if updated.rowcount != 1:
             raise ValueError("Conta de origem inexistente ou saldo insuficiente.")
         query(db, "UPDATE contas SET saldo=saldo+? WHERE cdp=?", (amount, target))
+        ident, stamp = str(uuid.uuid4()), now()
         query(db, "INSERT INTO pox (id,origem,destino,valor,data) VALUES (?,?,?,?,?)",
-              (str(uuid.uuid4()), origin, target, amount, datetime.now(timezone.utc).isoformat()))
+              (ident, origin, target, amount, stamp))
+        sender = query(db, "SELECT nome FROM contas WHERE cdp=?", (origin,)).fetchone()[0]
+        receiver = query(db, "SELECT nome FROM contas WHERE cdp=?", (target,)).fetchone()[0]
+    return {"ok": True, "comprovante": {
+         "id": ident, "nome_origem": sender, "nome_destino": receiver, "valor": amount, "data": stamp
+    }}
+
+
+def savings(data):
+    cdp = normalize(data.get("cdp", ""))
+    amount, action = data.get("valor"), data.get("acao")
+    if type(amount) is not int or not 0 < amount <= 100000000 or action not in ("guardar", "retirar"):
+        raise ValueError("Confira o valor e a operação do cofrinho.")
+    with LOCK, database() as db:
+        if not query(db, "SELECT cdp FROM contas WHERE cdp=?", (cdp,)).fetchone():
+            raise ValueError("Perfil não encontrado.")
+        query(db, "INSERT INTO cofrinhos (cdp,saldo) VALUES (?,0) ON CONFLICT(cdp) DO NOTHING", (cdp,))
+        if action == "guardar":
+            changed = query(db, "UPDATE contas SET saldo=saldo-? WHERE cdp=? AND saldo>=?", (amount, cdp, amount))
+            if changed.rowcount != 1:
+                raise ValueError("Saldo disponível insuficiente.")
+            query(db, "UPDATE cofrinhos SET saldo=saldo+? WHERE cdp=?", (amount, cdp))
+        else:
+            changed = query(db, "UPDATE cofrinhos SET saldo=saldo-? WHERE cdp=? AND saldo>=?", (amount, cdp, amount))
+            if changed.rowcount != 1:
+                raise ValueError("Saldo do cofrinho insuficiente.")
+            query(db, "UPDATE contas SET saldo=saldo+? WHERE cdp=?", (amount, cdp))
     return {"ok": True}
 
 
@@ -202,22 +231,23 @@ def account(cdp):
         row = query(db, "SELECT cdp,nome,email,saldo,cartao FROM contas WHERE cdp=?", (cdp,)).fetchone()
         if not row:
             raise ValueError("CDP não encontrado nesta demonstração.")
-        movements = query(db, """SELECT p.origem,p.destino,p.valor,p.data,
+        movements = query(db, """SELECT p.id,p.origem,p.destino,p.valor,p.data,
             remetente.nome,recebedor.nome FROM pox p
             LEFT JOIN contas remetente ON remetente.cdp=p.origem
             LEFT JOIN contas recebedor ON recebedor.cdp=p.destino
             WHERE p.origem=? OR p.destino=? ORDER BY p.data DESC LIMIT 100""", (cdp, cdp)).fetchall()
+        saved = query(db, "SELECT saldo FROM cofrinhos WHERE cdp=?", (cdp,)).fetchone()
         purchases = query(db, """SELECT id,total,pago_em FROM pedidos_flop
             WHERE pagador=? AND estado='pago' ORDER BY pago_em DESC LIMIT 100""", (cdp,)).fetchall()
         grants = query(db, """SELECT valor,data FROM geracoes_fld
             WHERE cdp=? ORDER BY data DESC LIMIT 100""", (cdp,)).fetchall()
-    entries = [dict(zip(("origem", "destino", "valor", "data", "nome_origem", "nome_destino"), m)) for m in movements]
+    entries = [dict(zip(("id", "origem", "destino", "valor", "data", "nome_origem", "nome_destino"), m)) for m in movements]
     entries.extend({"origem": cdp, "destino": "Tesouro FlopBank", "valor": p[1],
                     "data": p[2], "tipo": "compra", "referencia": p[0]} for p in purchases)
     entries.extend({"tipo": "geracao", "valor": g[0], "data": g[1]} for g in grants)
     entries.sort(key=lambda m: m["data"], reverse=True)
     return {"cdp": row[0], "nome": row[1], "email": row[2], "saldo": row[3],
-            "cartao": bool(row[4]), "movimentos": entries[:100]}
+            "cartao": bool(row[4]), "cofrinho": int(saved[0]) if saved else 0, "movimentos": entries[:100]}
 
 
 def request_card(data):
@@ -265,7 +295,7 @@ class Handler(BaseHTTPRequestHandler):
             if not isinstance(data, dict):
                 raise ValueError("Pedido inválido.")
             actions = {"/api/criar": create, "/api/pox": transfer, "/api/cartao": request_card,
-                       "/api/pedidos": create_order, "/api/pagar": pay_order, "/api/gerar-fld": generate_fld}
+                       "/api/pedidos": create_order, "/api/pagar": pay_order, "/api/gerar-fld": generate_fld, "/api/cofrinho": savings}
             if self.path not in actions:
                 return self.reply(404, {"erro": "Página não encontrada."})
             return self.reply(200, actions[self.path](data))
