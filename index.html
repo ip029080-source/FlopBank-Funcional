@@ -2,6 +2,31 @@
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FlopBank</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f6f2fc;color:#302044;font:16px/1.5 system-ui,sans-serif}body.dark{background:#21152e;color:#f6edff}main{width:min(100% - 32px,700px);margin:32px auto}header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px}.brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:22px}.logo{background:#5d2d9f;color:#dfff79;border-radius:14px;width:44px;height:44px;display:grid;place-items:center}.card{background:white;border:1px solid #e3d8f0;border-radius:22px;padding:22px;margin:16px 0;box-shadow:0 8px 24px #3f205a0b}.dark .card,.dark .drawer{background:#30203f;border-color:#53376b}.muted{color:#705c80;font-size:14px}.dark .muted{color:#d4bfe5}h1,h2,p{margin:0 0 12px}h1{font-size:clamp(28px,5vw,40px);letter-spacing:-1.5px}h2{font-size:22px}button,input{font:inherit}button{cursor:pointer;border:0;border-radius:13px;padding:12px 17px;background:#6535ab;color:white;font-weight:700;transition:transform .2s,box-shadow .2s}button:hover{transform:translateY(-2px);box-shadow:0 6px 16px #6334aa28}button:active{transform:scale(.97)}button:focus-visible,input:focus-visible{outline:3px solid #ac83ed;outline-offset:2px}.secondary,.icon{background:#eee4fc;color:#51278d}.wide{width:100%;margin-top:14px}.icon{width:44px;height:44px;padding:0;display:grid;place-items:center}.menu-lines{width:21px;height:2px;background:currentColor;box-shadow:0 -6px currentColor,0 6px currentColor;border-radius:3px}label{display:block;font-weight:650;font-size:14px;margin:13px 0 5px}input:not([type=checkbox]){width:100%;border:1px solid #cdbce2;border-radius:12px;padding:12px;background:white;color:#302044}.hero{display:block;width:100%;text-align:left;padding:25px;border-radius:24px;background:linear-gradient(120deg,#402071,#8b49c7);color:white;position:relative;overflow:hidden}.hero:after{content:'FD';position:absolute;right:18px;bottom:-25px;font-size:105px;opacity:.12;pointer-events:none}.total{font-size:clamp(34px,7vw,52px);font-weight:800;letter-spacing:-2px}.shortcuts{display:flex;gap:12px;margin:18px 0}.shortcut{width:60px;height:60px;padding:14px;background:#eee3fc;color:#542890;display:grid;place-items:center;border-radius:19px}.shortcut svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.notice{background:#eee3fc;color:#492779;padding:12px;border-radius:12px;margin:12px 0}.error{background:#ffe2ea;color:#842745}.row{padding:12px 0;border-bottom:1px solid #bda6d44a;overflow-wrap:anywhere}.shade{position:fixed;inset:0;background:#21112e77;z-index:2}.drawer{position:fixed;right:0;top:0;bottom:0;width:min(320px,88vw);background:white;padding:24px;z-index:3;animation:slide .25s ease both}.drawer button{display:block;width:100%;text-align:left;margin:10px 0}.card-visual{background:linear-gradient(125deg,#29134c,#7941b6,#aa70df);color:white;border-radius:21px;padding:24px;aspect-ratio:1.65;display:flex;flex-direction:column;justify-content:space-between;max-width:390px;margin:15px auto;box-shadow:0 12px 25px #4b237539;animation:appear .4s ease}.chip{width:34px;height:25px;border-radius:5px;background:repeating-linear-gradient(90deg,#e7cf92 0 8px,#b99858 9px 10px)}.between{display:flex;align-items:center;justify-content:space-between;gap:10px}.danger{background:#ffe0e8;color:#922b4b}.setting{display:flex;justify-content:space-between;align-items:center;padding:12px 0}.setting input{width:20px;height:20px}.page{animation:appear .3s ease both}[hidden]{display:none!important}@keyframes appear{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}@keyframes slide{from{transform:translateX(100%)}to{transform:translateX(0)}}.no-motion *{animation:none!important;transition:none!important}@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+.pox-success{width:min(420px,calc(100% - 32px));max-width:none;border:1px solid #dfcef1;border-radius:28px;padding:28px;background:#fff;color:#302044;text-align:center;box-shadow:0 24px 80px #2d125b55;overflow:hidden}
+.dark .pox-success{background:#30203f;color:#f6edff;border-color:#60447a}
+.pox-success[open]{animation:successEnter .42s cubic-bezier(.2,.8,.2,1) both}
+.pox-success::backdrop{background:#21112e88;backdrop-filter:blur(5px);animation:backdropIn .25s ease both}
+.success-art{position:relative;width:140px;height:140px;margin:0 auto 12px;display:grid;place-items:center;isolation:isolate}
+.success-halo{position:absolute;inset:12px;border-radius:50%;background:radial-gradient(circle,#ad7dff55,transparent 70%);animation:haloPulse 1.1s ease-out both}
+.success-circle{position:absolute;inset:17px;border-radius:50%;background:linear-gradient(140deg,#4b2089,#9a5ce2);box-shadow:0 8px 22px #6734b34d;animation:circlePop .55s .1s cubic-bezier(.18,.89,.32,1.35) both}
+.success-check{position:relative;width:58px;height:58px;fill:none;stroke:#fff;stroke-width:3.6;stroke-linecap:round;stroke-linejoin:round;z-index:1}
+.success-check path{stroke-dasharray:48;stroke-dashoffset:48;animation:drawCheck .48s .42s ease-out forwards}
+.spark{position:absolute;left:50%;top:50%;width:8px;height:8px;background:var(--spark-color);border-radius:3px;opacity:0;animation:sparkOut .85s .24s ease-out both;pointer-events:none}
+.success-kicker{font-size:12px;font-weight:800;letter-spacing:1.8px;color:#7650a7;text-transform:uppercase;margin:0 0 5px}
+.dark .success-kicker{color:#c9a8f6}.pox-success h2{font-size:27px;margin:0 0 6px;letter-spacing:-1px}
+.success-amount{font-size:clamp(30px,8vw,42px);font-weight:800;letter-spacing:-1.5px;color:#6432a7;animation:amountIn .4s .45s ease both}
+.dark .success-amount{color:#d5b5ff}.success-recipient{font-size:14px;overflow-wrap:anywhere;opacity:.8;margin:4px 0 18px;animation:amountIn .4s .55s ease both}
+.pox-success button{width:100%;margin-top:4px}
+@keyframes successEnter{from{opacity:0;transform:translateY(18px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes backdropIn{from{opacity:0}to{opacity:1}}
+@keyframes circlePop{from{transform:scale(.45);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes haloPulse{from{transform:scale(.4);opacity:0}40%{opacity:1}to{transform:scale(1.35);opacity:0}}
+@keyframes drawCheck{to{stroke-dashoffset:0}}
+@keyframes sparkOut{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}18%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(160deg) scale(.15);opacity:0}}
+@keyframes amountIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.no-motion .pox-success::backdrop{animation:none!important}
+.no-motion .success-check path{stroke-dashoffset:0}.no-motion .spark{display:none}
+@media(prefers-reduced-motion:reduce){.success-check path{stroke-dashoffset:0}.spark{display:none}.pox-success::backdrop{animation:none}}
 </style></head><body><main>
 <header><div class="brand"><span class="logo">F</span>FlopBank</div><button id="menu" class="icon" hidden aria-label="Abrir menu"><span class="menu-lines"></span></button></header>
 <div class="notice">Demonstração pública com FlopDollars fictícios. Use dados inventados. Os perfis não têm login privado.</div>
@@ -37,6 +62,17 @@
 <button id="back" class="secondary wide" hidden>← Voltar ao banco</button>
 </main>
 <div id="shade" class="shade" hidden></div><aside id="drawer" class="drawer" hidden><h2>Menu</h2><button data-go="account">Conta</button><button data-go="settings">Configurações</button><button id="closeMenu" class="secondary">Fechar</button></aside>
+<dialog id="poxSuccess" class="pox-success" aria-labelledby="successTitle" aria-describedby="successRecipient">
+  <div class="success-art" id="successArt" aria-hidden="true">
+    <div class="success-halo"></div><div class="success-circle"></div>
+    <svg class="success-check" viewBox="0 0 48 48"><path d="M10 25l10 10 19-22"/></svg>
+  </div>
+  <p class="success-kicker">Pox concluído</p>
+  <h2 id="successTitle">Transferência enviada!</h2>
+  <div class="success-amount" id="successAmount"></div>
+  <p class="success-recipient" id="successRecipient"></p>
+  <form method="dialog"><button autofocus>Continuar</button></form>
+</dialog>
 <script>
 const $=id=>document.getElementById(id);
 function formatCdp(value){
@@ -46,6 +82,23 @@ function formatCdp(value){
 ['cdp','destination'].forEach(id=>$(id).addEventListener('input',e=>{e.target.value=formatCdp(e.target.value)}));
 let active=localStorage.getItem('flopActive')||'', current='access', state=null, creating=true, busy=false;
 const money=n=>new Intl.NumberFormat('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}).format(n/100)+' FD';
+function showPoxSuccess(amount,destination){
+  const dialog=$('poxSuccess'), art=$('successArt');
+  art.querySelectorAll('.spark').forEach(el=>el.remove());
+  const colors=['#a777f4','#d9ff7c','#8f57d8','#f2c6ff'];
+  for(let i=0;i<14;i++){
+    const spark=document.createElement('span'), angle=2*Math.PI*i/14, radius=64+(i%3)*12;
+    spark.className='spark';
+    spark.style.setProperty('--dx',Math.cos(angle)*radius+'px');
+    spark.style.setProperty('--dy',Math.sin(angle)*radius+'px');
+    spark.style.setProperty('--spark-color',colors[i%colors.length]);
+    art.append(spark);
+  }
+  $('successAmount').textContent=money(amount);
+  $('successRecipient').textContent='Para o CDP '+destination;
+  if(typeof dialog.showModal==='function')dialog.showModal();
+  else msg('Pox enviado: '+money(amount)+' para '+destination+'.');
+}
 function msg(s,error=false){$('message').textContent=s;$('message').className='notice'+(error?' error':'');$('message').hidden=!s}
 function menu(open){$('drawer').hidden=!open;$('shade').hidden=!open}
 function show(page){current=page;document.querySelectorAll('[data-page]').forEach(el=>el.hidden=el.dataset.page!==page);$('menu').hidden=!active||page==='access';$('back').hidden=['access','bank'].includes(page);menu(false);msg('')}
@@ -70,8 +123,9 @@ $('accessForm').onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;t
   const s=await api('/api/conta?cdp='+encodeURIComponent(cdp));remember(s.cdp);state=s;render();show('bank');e.target.reset();
 }catch(err){msg(err.message,true)}finally{busy=false}};
 $('poxForm').onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;try{
-  await api('/api/pox',{origem:active,destino:$('destination').value,valor:Math.round(Number($('amount').value)*100)});
-  e.target.reset();await refresh();msg('Pox enviado!');
+  const destination=$('destination').value, amount=Math.round(Number($('amount').value)*100);
+  await api('/api/pox',{origem:active,destino:destination,valor:amount});
+  e.target.reset();showPoxSuccess(amount,destination);refresh().catch(()=>{});
 }catch(err){msg(err.message,true)}finally{busy=false}};
 $('requestCard').onclick=async()=>{if(busy)return;busy=true;try{await api('/api/cartao',{cdp:active});await refresh();msg('Cartão fictício solicitado.')}catch(err){msg(err.message,true)}finally{busy=false}};
 function listProfiles(){const p=$('profiles');p.replaceChildren();profiles().forEach(c=>{const b=document.createElement('button');b.className='secondary wide';b.textContent=c+(c===active?' · Atual':'');b.onclick=async()=>{try{const s=await api('/api/conta?cdp='+encodeURIComponent(c));remember(s.cdp);state=s;render();show('bank')}catch(err){msg(err.message,true)}};p.append(b)})}
