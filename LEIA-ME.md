@@ -1,20 +1,25 @@
-# FlopBank funcional de demonstração
+# FlopChat
 
-O site cadastra perfis fictícios com CDP no formato 000.000.000-00, permite Pox e mostra saldo, extrato e cartão de demonstração. O painel consulta as atualizações a cada 3 segundos.
+Mensageiro de demonstração para celular e computador. Inclui conversas individuais, grupos, perfis fictícios e mensagens que aparecem automaticamente.
 
-## Teste local
+## Testar no computador
 
-Com Python 3 instalado, abra esta pasta no terminal e execute `python app.py`. Acesse http://localhost:8000. Crie dois perfis com CDPs fictícios diferentes. Os dados locais ficam em flopbank.db.
+Com Python instalado, abra a pasta e execute `python app.py`. Abra `http://localhost:8000` no navegador. O arquivo HTML sozinho não conecta as conversas.
 
-## Hospedagem no Render
+## Publicar no Render
 
-1. Envie os arquivos desta pasta para a raiz de um repositório GitHub.
-2. Crie um Web Service no Render com linguagem Python, Build Command `pip install -r requirements.txt` e Start Command `python app.py`.
-3. Configure DATABASE_URL com o endereço de conexão do PostgreSQL hospedado. Sem ele o serviço hospedado não inicia, para evitar perder dados ao reiniciar.
-4. Escolha o plano desejado e publique. Compartilhe o endereço onrender.com com os participantes do teste.
+Envie os arquivos desta pasta para um repositório do GitHub. Crie um Web Service no Render usando esse repositório, com Python como ambiente.
 
-Confira preços e validade do PostgreSQL antes de criar o serviço. O plano gratuito do PostgreSQL do Render expira após 30 dias.
+- Build Command: `pip install -r requirements.txt`
+- Start Command: `python app.py`
 
-## Limitações
+Para manter as conversas após reinícios na hospedagem, configure a variável `DATABASE_URL` com a conexão do PostgreSQL. Sem ela, o aplicativo usa um arquivo SQLite local, que pode ser perdido na hospedagem.
 
-Esta é uma demonstração compartilhada, sem autenticação privada. Qualquer pessoa com um CDP cadastrado pode abrir o perfil de teste. Use somente dados fictícios. Não há integração com dinheiro real nem emissão de cartões reais. A conexão PostgreSQL hospedada precisa ser testada no serviço escolhido.
+## Limites da demonstração
+
+Esta versão inclui reações, fotos, áudios de até 14 minutos, conversas fixadas,
+busca, indicadores de leitura e status online. A gravação depende da permissão
+do microfone e de um navegador compatível em HTTPS ou localhost.
+Os avisos são exibidos dentro do aplicativo enquanto ele está aberto.
+
+Os perfis são compartilhados e podem ser escolhidos por qualquer visitante. Não há login privado. Use nomes e mensagens fictícios e evite informações pessoais.
