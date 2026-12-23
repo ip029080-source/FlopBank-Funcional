@@ -30,10 +30,150 @@
 .store-link{display:block;text-align:center;text-decoration:none;margin-top:16px;padding:14px;border-radius:16px}
 hr{border:0;border-top:1px solid #d9c7ec;margin:24px 0}
 #paymentPreview{margin-top:16px}
+.back-arrow{display:grid;place-items:center;width:44px;height:44px;padding:10px;margin:12px 0 4px;border-radius:15px;background:#e9dff7;color:#573091;transition:background .2s,transform .2s}
+.back-arrow svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.back-arrow:hover{background:#dac8f0;transform:translateX(-2px)}
+.dark .back-arrow{background:#49315f;color:#e5d1ff}
+@media(prefers-reduced-motion:reduce){.back-arrow{transition:none}}
+
+.premium-card{position:relative;isolation:isolate;overflow:hidden;max-width:430px;aspect-ratio:1.65;
+ padding:clamp(17px,5vw,27px);border:1px solid #ffffff50;border-radius:22px;
+ background:radial-gradient(ellipse at 90% 0%,#c98bf1aa,transparent 42%),linear-gradient(125deg,#241044,#582a92 58%,#9b55ce);
+ box-shadow:0 16px 32px #48237242;color:#fff}
+.premium-card:before,.premium-card:after{content:"";position:absolute;z-index:-1;pointer-events:none;border:1px solid #ffffff25;border-radius:50%;width:76%;aspect-ratio:1;right:-24%;top:-65%}
+.premium-card:after{width:94%;right:-30%;top:-73%;border-color:#ffffff32}
+.card-top,.card-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.card-brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:clamp(17px,4vw,23px);letter-spacing:-1px}
+.card-logo{display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:#e0fa8c;color:#382052;font-weight:900}
+.card-kind,.card-bottom small{font-size:10px;font-weight:750;letter-spacing:1.4px}
+.card-kind{padding:5px 8px;border:1px solid #ffffff55;border-radius:20px;background:#ffffff12}
+.card-middle{display:grid;gap:8px}.card-chip{width:34px;height:25px;border:1px solid #b88f48}
+.card-number{font:600 clamp(13px,4vw,19px)/1.2 ui-monospace,monospace;letter-spacing:.06em;white-space:nowrap}
+.card-bottom{align-items:end}.card-bottom small,.card-bottom strong{display:block}
+.card-bottom small{color:#e3ccf9;margin-bottom:3px;font-size:9px}
+.card-bottom strong{font-size:clamp(13px,3.6vw,17px);line-height:1.2;overflow-wrap:anywhere}
+.card-holder{min-width:0}.card-expiry{flex:none}
+.card-watermark{position:absolute;right:8%;top:39%;font:italic 800 26px Georgia,serif;color:#e0fa8c;opacity:.9;pointer-events:none}
+.card-note{text-align:center;font-size:13px}
+@media(max-width:360px){.card-watermark{display:none}.premium-card{aspect-ratio:auto;min-height:190px}}
+
+.wallet-scene{position:relative;max-width:430px;margin:24px auto 20px;padding:0 12px 0;isolation:isolate}
+.wallet-card{margin:0 auto;position:relative;z-index:1;transform:translateY(5px);box-shadow:0 9px 20px #21123940}
+.wallet-pocket{position:relative;z-index:2;margin:-14px auto 0;min-height:66px;padding:18px 20px;display:flex;align-items:center;gap:12px;border-radius:17px 17px 24px 24px;background:linear-gradient(150deg,#8253b5,#43216b);color:white;box-shadow:0 12px 22px #40205a35;font-weight:700}
+.wallet-pocket span{display:grid;place-items:center;border-radius:9px;background:#dff58c;color:#35204d;width:28px;height:28px}
+.wallet-note{font-size:13px;text-align:center}
+.wallet-scene.tapping .wallet-card{animation:tapCard .8s ease}
+@keyframes tapCard{0%,100%{transform:translateY(5px)}45%{transform:translateY(-13px);box-shadow:0 13px 28px #9d65e66b}}
+@media(prefers-reduced-motion:reduce){.wallet-scene.tapping .wallet-card{animation:none}}
+
+.savings-balance{padding:20px;border-radius:18px;background:linear-gradient(135deg,#eee1fc,#d9eaaa);color:#34204c;display:grid;gap:3px}
+.savings-balance strong{font-size:30px}.savings-actions{display:flex;gap:10px;margin-top:14px}.savings-actions button{flex:1}
+#theme{width:100%;padding:11px;border:1px solid #cdbce2;border-radius:12px;font:inherit}
+.incoming-toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:20;width:min(440px,calc(100% - 32px));background:#382052;color:white;border-radius:16px;padding:16px;box-shadow:0 8px 28px #33204450;animation:amountIn .3s ease}
+#receiptDetails{text-align:left;overflow-wrap:anywhere;margin:12px 0}
+#viewReceipt{margin:5px 0}
+[data-page="wallet"]:not([hidden]) .wallet-card{animation:walletReveal .45s ease both}
+@keyframes walletReveal{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(5px)}}
+body.theme-rosa:not(.dark){background:#fff0f5}
+body.theme-oceano:not(.dark){background:#eaf6fb}
+body.theme-dourado:not(.dark){background:#faf3df}
+body.theme-rosa button:not(.secondary):not(.shortcut):not(.icon),body.theme-rosa .logo{background-color:#ad3978}
+body.theme-oceano button:not(.secondary):not(.shortcut):not(.icon),body.theme-oceano .logo{background-color:#176c94}
+body.theme-dourado button:not(.secondary):not(.shortcut):not(.icon),body.theme-dourado .logo{background-color:#856016}
+body.theme-rosa .premium-card{background:linear-gradient(125deg,#641c4d,#bd488b,#ed85b2)}
+body.theme-oceano .premium-card{background:linear-gradient(125deg,#143754,#196b94,#48aac0)}
+body.theme-dourado .premium-card{background:linear-gradient(125deg,#4b3318,#946b21,#c9a657)}
+.no-motion [data-page="wallet"] .wallet-card{animation:none!important}
+@media(prefers-reduced-motion:reduce){[data-page="wallet"] .wallet-card,.incoming-toast{animation:none!important}}
+
+.pox-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}
+.pox-choice{display:grid;justify-items:center;align-content:center;gap:10px;min-height:125px;background:#eee4fc;color:#51278d;border:1px solid #d9c8ed}
+.pox-choice svg{width:32px;height:32px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.contact-result,.selected-contact{display:flex;align-items:center;gap:12px;text-align:left;border-radius:15px;padding:12px;margin-top:10px}
+.contact-result{width:100%;background:#f2eafa;color:#39224e}.selected-contact{background:#eee4fc;color:#39224e}
+.contact-avatar{display:grid;place-items:center;width:38px;height:38px;flex:none;border-radius:50%;background:#6535ab;color:#fff;font-weight:800}
+.contact-result small,.selected-contact small{display:block;font-size:12px;opacity:.75}
+.dark .contact-result,.dark .selected-contact,.dark .pox-choice{background:#49315f;color:#f6edff}
+
+/* Transições suaves */
+:root{--ease-soft:cubic-bezier(.22,.7,.25,1)}
+[data-page]:not([hidden]){animation:screenIn .3s var(--ease-soft) both}
+@keyframes screenIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+.shortcut,.pox-choice,.contact-result,.back-arrow{transition:background .22s ease,transform .22s var(--ease-soft),box-shadow .22s ease}
+.shortcut svg,.pox-choice svg,.back-arrow svg{transition:transform .25s var(--ease-soft)}
+.shortcut:hover svg,.pox-choice:hover svg{transform:translateY(-2px)}
+.shortcut:active svg,.pox-choice:active svg{transform:scale(.94)}
+.contact-result{animation:contactIn .25s var(--ease-soft) both}
+@keyframes contactIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.selected-contact{animation:contactIn .3s var(--ease-soft) both}
+.hero{transition:box-shadow .3s ease}
+.drawer:not([hidden]){animation:drawerIn .25s var(--ease-soft) both}
+@keyframes drawerIn{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:translateX(0)}}
+.pox-success[open]{animation:dialogSoft .3s var(--ease-soft) both}
+@keyframes dialogSoft{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+.success-circle{animation:circleSoft .48s .08s var(--ease-soft) both}
+@keyframes circleSoft{from{opacity:0;transform:scale(.82)}to{opacity:1;transform:scale(1)}}
+.no-motion *, .no-motion *::before,.no-motion *::after{animation:none!important;transition:none!important}
+.no-motion .success-check path{stroke-dashoffset:0!important}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+ .success-check path{stroke-dashoffset:0!important}.spark{display:none!important}
+}
+body.theme-lilas{--t-bg:#f6f2fc;--t-surface:#ffffff;--t-soft:#eee4fc;--t-accent:#6535ab;--t-deep:#40206c;--t-ink:#302044;--t-muted:#705c80;--t-line:#ded0ed;--t-shine:#d5b3f4;}
+body.theme-rosa{--t-bg:#fff0f5;--t-surface:#fffafd;--t-soft:#f9ddeb;--t-accent:#a83370;--t-deep:#72204d;--t-ink:#421e35;--t-muted:#82536d;--t-line:#eac3d7;--t-shine:#f3a6ca;}
+body.theme-oceano{--t-bg:#eaf6fb;--t-surface:#f7fdff;--t-soft:#d5edf5;--t-accent:#176c94;--t-deep:#10465f;--t-ink:#17364a;--t-muted:#476b7e;--t-line:#b8d9e7;--t-shine:#84d5ed;}
+body.theme-dourado{--t-bg:#faf3df;--t-surface:#fffaf0;--t-soft:#f1e3bc;--t-accent:#856016;--t-deep:#594010;--t-ink:#41331b;--t-muted:#766344;--t-line:#e3d2a8;--t-shine:#e8c46e;}
+
+body.dark[class*="theme-"]{
+ --t-bg:color-mix(in srgb,var(--t-deep) 30%,#17151d);
+ --t-surface:color-mix(in srgb,var(--t-deep) 24%,#26222e);
+ --t-soft:color-mix(in srgb,var(--t-accent) 28%,#2a2531);
+ --t-ink:#f7f0fa;--t-muted:#d4c6db;--t-line:color-mix(in srgb,var(--t-accent) 45%,#443c4d);
+}
+body[class*="theme-"]{background:var(--t-bg);color:var(--t-ink);accent-color:var(--t-accent)}
+body[class*="theme-"] .card,body[class*="theme-"] .drawer,body[class*="theme-"] dialog,
+body[class*="theme-"] .pox-success{background:var(--t-surface);color:var(--t-ink);border-color:var(--t-line)}
+body[class*="theme-"] .muted,body[class*="theme-"] .success-recipient{color:var(--t-muted)}
+body[class*="theme-"] .notice,body[class*="theme-"] .secondary,body[class*="theme-"] .icon,
+body[class*="theme-"] .back-arrow,body[class*="theme-"] .shortcut,body[class*="theme-"] .pox-choice,
+body[class*="theme-"] .contact-result,body[class*="theme-"] .selected-contact{
+ background:var(--t-soft);color:var(--t-ink);border-color:var(--t-line)}
+body[class*="theme-"] .notice.error,body[class*="theme-"] .danger{background:#ffe2e4;color:#812536}
+body[class*="theme-"] button:not(.secondary):not(.shortcut):not(.icon):not(.back-arrow):not(.pox-choice):not(.contact-result):not(.danger):not(.hero),
+body[class*="theme-"] .logo,body[class*="theme-"] .contact-avatar{background:var(--t-accent);color:white}
+body[class*="theme-"] .hero,body[class*="theme-"] .premium-card,
+body[class*="theme-"] .wallet-pocket{background:linear-gradient(125deg,var(--t-deep),var(--t-accent) 65%,var(--t-shine));color:white}
+body[class*="theme-"] .hero:after{background:var(--t-shine)}
+body[class*="theme-"] .savings-balance{background:linear-gradient(135deg,var(--t-soft),var(--t-shine));color:var(--t-deep)}
+body[class*="theme-"] input:not([type=checkbox]),body[class*="theme-"] select{
+ background:var(--t-surface);color:var(--t-ink);border:1px solid var(--t-line)}
+body[class*="theme-"] .row,body[class*="theme-"] hr{border-color:var(--t-line)}
+body[class*="theme-"] .success-amount,body[class*="theme-"] .success-kicker{color:var(--t-accent)}
+body.dark[class*="theme-"] .success-amount,body.dark[class*="theme-"] .success-kicker{color:var(--t-shine)}
+body[class*="theme-"] .success-circle,body[class*="theme-"] .incoming-toast{
+ background:linear-gradient(125deg,var(--t-deep),var(--t-accent));color:white}
+body[class*="theme-"] :focus-visible{outline-color:var(--t-accent)}
+
+.savings-heading{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.savings-heading h1,.savings-heading p{margin:0}
+.savings-emoji{display:grid;place-items:center;width:52px;height:52px;border-radius:18px;background:var(--t-soft);font-size:28px;flex:none}
+.savings-hero{position:relative;overflow:hidden;min-height:120px;align-content:center;padding:22px}
+.savings-hero strong{position:relative;z-index:1;overflow-wrap:anywhere}
+.savings-coins{position:absolute;right:20px;top:6px;font-size:65px;opacity:.25;animation:coinFloat 3s ease-in-out infinite}
+@keyframes coinFloat{50%{transform:translateY(5px) rotate(8deg)}}
+.savings-buttons{gap:12px;margin-top:18px}
+.savings-buttons button{display:flex;align-items:center;justify-content:center;gap:7px}
+.savings-buttons button span{font-size:21px;line-height:1}
+.savings-dialog{text-align:left}.savings-dialog .muted{margin-bottom:12px}
+#savingsError{margin:10px 0}
+.no-motion .savings-coins{animation:none}
+@media(prefers-reduced-motion:reduce){.savings-coins{animation:none!important}}
 </style></head><body><main>
 <header><div class="brand"><span class="logo">F</span>FlopBank</div><button id="menu" class="icon" hidden aria-label="Abrir menu"><span class="menu-lines"></span></button></header>
 <div class="notice">Demonstração pública com FlopDollars fictícios. Use dados inventados. Os perfis não têm login privado.</div>
 <div id="message" class="notice" role="status" hidden></div>
+<button id="back" class="back-arrow" aria-label="Voltar" title="Voltar" hidden>
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5-7 7 7 7M7 12h13"/></svg></button>
 <section data-page="access" class="page card">
 <h1>Bem-vindo ao FlopBank</h1><p class="muted">Crie um perfil de teste ou abra um CDP já cadastrado.</p>
 <div class="between"><button id="register" class="secondary">Criar perfil</button><button id="login" class="secondary">Abrir perfil</button></div>
@@ -49,26 +189,81 @@ hr{border:0;border-top:1px solid #d9c7ec;margin:24px 0}
 <button class="shortcut" data-go="pox" aria-label="Pox" title="Pox"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 10-13h-7z"/></svg></button>
 <button class="shortcut" data-go="request" aria-label="Solicitar cartão" title="Solicitar cartão"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20M6 15h4"/></svg></button>
 <button class="shortcut" data-go="virtual" aria-label="Cartão virtual" title="Cartão virtual"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="m15 9 1 2 2 1-2 1-1 2-1-2-2-1 2-1z"/></svg></button>
+<button class="shortcut" data-go="savings" aria-label="Cofrinho" title="Cofrinho"><svg viewBox="0 0 24 24"><path d="M5 9c1-3 4-5 8-5l3-2 1 4c2 1 3 2 4 5h2v5h-3l-2 4h-3l-1-3H9l-1 3H5l-1-5c-2-1-3-3-3-5 0-2 1-3 2-3"/><path d="M9 6h4m5 4h.1"/></svg></button>
+<button class="shortcut" data-go="wallet" aria-label="Minha carteira" title="Minha carteira"><svg viewBox="0 0 24 24"><path d="M20 8V5H5a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h15V8H5a2 2 0 0 1 0-4"/><path d="M20 12h-5a3 3 0 0 0 0 6h5"/><circle cx="15" cy="15" r="1"/></svg></button>
 </div><a class="secondary wide store-link" href="/loja">Visitar FlopFashion</a></section>
-<section data-page="pox" class="page card" hidden><h1>⚡ Pox</h1><p class="muted">Envie FlopDollars pelo CDP fictício.</p>
-<form id="poxForm"><label for="destination">CDP do destinatário</label><input id="destination" required inputmode="numeric" maxlength="14" placeholder="000.000.000-00">
-<label for="amount">Valor em FLD</label><input id="amount" type="number" min="0.01" max="1000000" step="0.01" required>
-<button class="wide">Confirmar Pox</button></form>
-<hr><h2>Pagar Copia e Cola</h2><p class="muted">Cole o código FlopPay criado pela loja.</p>
+<section data-page="pox" class="page card" hidden>
+<h1>⚡ Pox</h1><p class="muted">Escolha como deseja pagar.</p>
+<div class="pox-choices">
+<button class="pox-choice" data-go="person"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 3-8 8-8s8 3 8 8"/></svg><span>Enviar para pessoa</span></button>
+<button class="pox-choice" data-go="storePay"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l2-6h14l2 6M4 12v9h16v-9M9 21v-7h6v7M3 9c0 4 5 4 5 0 0 4 4 4 4 0 0 4 4 4 4 0 0 4 5 4 5 0"/></svg><span>Pagar loja</span></button>
+</div></section>
+<section data-page="person" class="page card" hidden>
+<h1>Enviar para pessoa</h1><p class="muted">Informe o CDP ou escolha um contato salvo.</p>
+<label for="destination">CDP do destinatário</label><input id="destination" inputmode="numeric" maxlength="14" placeholder="000.000.000-00" autocomplete="off">
+<div id="contactResults" aria-live="polite"></div>
+</section>
+<section data-page="sendAmount" class="page card" hidden>
+<h1>Enviar Pox</h1><div class="selected-contact"><span class="contact-avatar" id="selectedAvatar"></span>
+<div><strong id="selectedName"></strong><small>Destinatário escolhido</small></div></div>
+<button id="favoriteContact" class="secondary wide">☆ Favoritar contato</button>
+<form id="poxForm"><label for="amount">Valor em FLD</label><input id="amount" type="number" min="0.01" max="1000000" step="0.01" required>
+<button class="wide">Confirmar Pox</button></form></section>
+<section data-page="storePay" class="page card" hidden>
+<h1>Pagar loja</h1><p class="muted">Cole o código FlopPay criado pela loja.</p>
 <form id="codeForm"><label for="paymentCode">Código da compra</label><input id="paymentCode" required placeholder="FLOPPAY1:...">
 <button class="wide secondary">Consultar compra</button></form>
-<div id="paymentPreview" hidden><div id="paymentInfo"></div><button id="confirmPayment" class="wide">Confirmar pagamento</button></div></section>
+<div id="paymentPreview" hidden><div id="paymentInfo"></div><button id="confirmPayment" class="wide">Confirmar pagamento</button></div>
+</section>
 <section data-page="statement" class="page card" hidden><h1>Extrato</h1><div id="movements"></div></section>
 <section data-page="request" class="page card" hidden><h1>Solicitar cartão</h1><p class="muted">Solicitação de cartão fictício.</p><button id="requestCard" class="wide">Solicitar cartão</button></section>
 <section data-page="virtual" class="page card" hidden><h1>Cartão virtual</h1><p id="noCard">Você não tem cartão no momento.</p>
-<div id="cardVisual" class="card-visual" hidden><div class="between"><strong>FlopBank</strong><span class="chip"></span></div><strong>•••• •••• •••• 1234</strong><div class="between"><small>DEMONSTRAÇÃO</small><b>FlopDollar</b></div></div></section>
+<div id="cardVisual" class="card-visual premium-card" hidden>
+<div class="card-top"><div class="card-brand"><span class="card-logo">F</span> FlopBank</div><span class="card-kind">VIRTUAL</span></div>
+<div class="card-middle"><span class="chip card-chip" aria-hidden="true"></span><div class="card-number">•••• &nbsp;•••• &nbsp;•••• &nbsp;0000</div></div>
+<div class="card-bottom"><div class="card-holder"><small>TITULAR</small><strong id="cardHolder"></strong></div>
+<div class="card-expiry"><small>VALIDADE</small><strong>12/30</strong></div></div>
+<span class="card-watermark" aria-hidden="true">FLD</span></div>
+<p id="cardNote" class="muted card-note" hidden>Cartão fictício de demonstração.</p></section>
+<section data-page="wallet" class="page card" hidden>
+<h1>Minha carteira</h1><p class="muted">Seu cartão virtual FlopBank.</p>
+<p id="walletEmpty">Você não tem cartão no momento.</p>
+<div id="walletContents" hidden>
+<div class="wallet-scene">
+<div class="card-visual premium-card wallet-card">
+<div class="card-top"><div class="card-brand"><span class="card-logo">F</span> FlopBank</div><span class="card-kind">VIRTUAL</span></div>
+<div class="card-middle"><span class="chip card-chip" aria-hidden="true"></span><div class="card-number">•••• &nbsp;•••• &nbsp;•••• &nbsp;0000</div></div>
+<div class="card-bottom"><div class="card-holder"><small>TITULAR</small><strong id="walletHolder"></strong></div><div class="card-expiry"><small>VALIDADE</small><strong>12/30</strong></div></div>
+<span class="card-watermark" aria-hidden="true">FLD</span></div>
+<div class="wallet-pocket"><span>F</span><div>Minha carteira</div></div>
+</div>
+<button id="tapDemo" class="wide">Simular aproximação</button>
+<p id="tapStatus" class="muted" role="status" hidden></p>
+<p class="muted wallet-note">Demonstração visual. Esta página não realiza pagamentos NFC.</p>
+</div></section>
+<section data-page="savings" class="page card savings-page" hidden>
+<div class="savings-heading"><span class="savings-emoji" aria-hidden="true">🐷</span><div><h1>Cofrinho</h1><p class="muted">Guarde seus FLD para seus objetivos.</p></div></div>
+<div class="savings-balance savings-hero"><small>Saldo no cofrinho</small><strong id="savedAmount">—</strong>
+<span class="savings-coins" aria-hidden="true">✦</span></div>
+<div class="savings-actions savings-buttons">
+<button id="addSavings"><span aria-hidden="true">＋</span> Adicionar</button>
+<button id="removeSavings" class="secondary"><span aria-hidden="true">−</span> Retirar</button>
+</div></section>
 <section data-page="account" class="page card" hidden><h1>Conta</h1><div id="accountInfo"></div><button class="secondary wide" data-go="switch">Trocar de conta</button><button id="logout" class="danger wide">Sair da conta</button></section>
 <section data-page="switch" class="page card" hidden><h1>Trocar de conta</h1><div id="profiles"></div><button id="add" class="wide">Adicionar perfil</button></section>
+<section data-page="generator" class="page card" hidden>
+<h1>✨ Gerador de FLD</h1><p class="muted">Adicione FlopDollars fictícios ao seu saldo de demonstração.</p>
+<form id="generateForm"><label for="generateAmount">Quantidade de FLD</label>
+<input id="generateAmount" type="number" min="1" max="10000" step="1" value="100" required>
+<button class="wide">Adicionar FLD</button></form></section>
 <section data-page="settings" class="page card" hidden><h1>Configurações</h1>
+<label for="theme">Tema da interface</label>
+<select id="theme"><option value="lilas">Lilás</option><option value="rosa">Rosa</option><option value="oceano">Oceano</option><option value="dourado">Dourado</option></select>
+<label class="setting">Som de notificações <input id="sound" type="checkbox" checked></label>
 <label class="setting">Tema escuro <input id="dark" type="checkbox"></label><label class="setting">Animações <input id="motion" type="checkbox" checked></label></section>
-<button id="back" class="secondary wide" hidden>← Voltar ao banco</button>
+
 </main>
-<div id="shade" class="shade" hidden></div><aside id="drawer" class="drawer" hidden><h2>Menu</h2><button data-go="account">Conta</button><button data-go="settings">Configurações</button><button id="closeMenu" class="secondary">Fechar</button></aside>
+<div id="shade" class="shade" hidden></div><aside id="drawer" class="drawer" hidden><h2>Menu</h2><button data-go="account">Conta</button><button data-go="generator">Gerador de FLD</button><button data-go="settings">Configurações</button><button id="closeMenu" class="secondary">Fechar</button></aside>
 <dialog id="poxSuccess" class="pox-success" aria-labelledby="successTitle" aria-describedby="successRecipient">
   <div class="success-art" id="successArt" aria-hidden="true">
     <div class="success-halo"></div><div class="success-circle"></div>
@@ -78,8 +273,26 @@ hr{border:0;border-top:1px solid #d9c7ec;margin:24px 0}
   <h2 id="successTitle">Transferência enviada!</h2>
   <div class="success-amount" id="successAmount"></div>
   <p class="success-recipient" id="successRecipient"></p>
+  <button id="viewReceipt" class="secondary wide">Ver comprovante</button>
   <form method="dialog"><button autofocus>Continuar</button></form>
 </dialog>
+<dialog id="receiptDialog" class="pox-success" aria-labelledby="receiptTitle">
+<p class="success-kicker">FlopBank</p><h2 id="receiptTitle">Comprovante</h2>
+<div id="receiptDetails"></div><form method="dialog"><button>Fechar</button></form></dialog>
+<div id="incomingToast" class="incoming-toast" role="status" hidden></div>
+<dialog id="savingsDialog" class="pox-success savings-dialog" aria-labelledby="savingsTitle">
+<h2 id="savingsTitle">Adicionar FLD</h2><p class="muted" id="savingsHint"></p>
+<form id="savingsForm"><label for="savingsAmount">Quanto em FLD?</label>
+<input id="savingsAmount" type="number" min="0.01" max="1000000" step="0.01" required>
+<p id="savingsError" class="notice error" role="alert" hidden></p>
+<button class="wide" id="savingsConfirm">Confirmar</button></form>
+<button id="cancelSavings" class="secondary wide">Cancelar</button></dialog>
+<dialog id="savingsSuccess" class="pox-success" aria-labelledby="savingsSuccessTitle">
+<div class="success-art" aria-hidden="true"><div class="success-halo"></div><div class="success-circle"></div>
+<svg class="success-check" viewBox="0 0 48 48"><path d="M10 25l10 10 19-22"/></svg></div>
+<p class="success-kicker">Cofrinho atualizado</p><h2 id="savingsSuccessTitle"></h2>
+<div class="success-amount" id="savingsSuccessAmount"></div>
+<form method="dialog"><button class="wide">Continuar</button></form></dialog>
 <script>
 const $=id=>document.getElementById(id);
 function formatCdp(value){
@@ -89,7 +302,21 @@ function formatCdp(value){
 ['cdp','destination'].forEach(id=>$(id).addEventListener('input',e=>{e.target.value=formatCdp(e.target.value)}));
 let active=localStorage.getItem('flopActive')||'', current='access', state=null, creating=true, busy=false;
 const money=n=>new Intl.NumberFormat('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}).format(n/100)+' FLD';
-function showPoxSuccess(amount,destination){
+let lastReceipt=null;
+function showReceipt(r){
+  if(!r)return;
+  const details=$('receiptDetails');details.replaceChildren();
+  row(details,'Valor · '+money(r.valor));
+  row(details,'De · '+(r.nome_origem||r.origem||'Conta'));
+  row(details,'Para · '+(r.nome_destino||r.destino||'Conta'));
+  row(details,'Data · '+new Date(r.data||Date.now()).toLocaleString('pt-BR'));
+  if(r.id)row(details,'Referência · '+r.id);
+  if($('poxSuccess').open)$('poxSuccess').close();
+  $('receiptDialog').showModal();
+}
+$('viewReceipt').onclick=()=>showReceipt(lastReceipt);
+function showPoxSuccess(amount,destination,receipt=null){
+  lastReceipt=receipt||{valor:amount,origem:state?.nome,destino:destination,data:new Date().toISOString()};
   const dialog=$('poxSuccess'), art=$('successArt');
   art.querySelectorAll('.spark').forEach(el=>el.remove());
   const colors=['#a777f4','#d9ff7c','#8f57d8','#f2c6ff'];
@@ -102,13 +329,13 @@ function showPoxSuccess(amount,destination){
     art.append(spark);
   }
   $('successAmount').textContent=money(amount);
-  $('successRecipient').textContent='Para o CDP '+destination;
+  $('successRecipient').textContent='Para '+destination;
   if(typeof dialog.showModal==='function')dialog.showModal();
   else msg('Pox enviado: '+money(amount)+' para '+destination+'.');
 }
 function msg(s,error=false){$('message').textContent=s;$('message').className='notice'+(error?' error':'');$('message').hidden=!s}
 function menu(open){$('drawer').hidden=!open;$('shade').hidden=!open}
-function show(page){current=page;document.querySelectorAll('[data-page]').forEach(el=>el.hidden=el.dataset.page!==page);$('menu').hidden=!active||page==='access';$('back').hidden=['access','bank'].includes(page);menu(false);msg('')}
+function show(page){if(page==='person')setTimeout(renderContacts,0);current=page;document.querySelectorAll('[data-page]').forEach(el=>el.hidden=el.dataset.page!==page);$('menu').hidden=!active||page==='access';$('back').hidden=page==='bank'||(page==='access'&&!active);menu(false);msg('')}
 async function api(path,data){const r=await fetch(path,data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{});const j=await r.json();if(!r.ok)throw Error(j.erro||'Falha na operação.');return j}
 function profiles(){try{return JSON.parse(localStorage.getItem('flopProfiles')||'[]')}catch(e){return []}}
 function remember(cdp){let p=profiles();if(!p.includes(cdp))p.push(cdp);localStorage.setItem('flopProfiles',JSON.stringify(p));localStorage.setItem('flopActive',cdp);active=cdp}
@@ -117,10 +344,13 @@ function render(){
   if(!state)return;
   $('greeting').textContent='Olá, '+state.nome;$('total').textContent=money(state.saldo);
   $('noCard').hidden=state.cartao;$('cardVisual').hidden=!state.cartao;
+  checkIncoming(state);$('savedAmount').textContent=money(state.cofrinho||0);
+  $('cardHolder').textContent=state.nome;$('cardNote').hidden=!state.cartao;
+  $('walletHolder').textContent=state.nome;$('walletEmpty').hidden=state.cartao;$('walletContents').hidden=!state.cartao;
   $('requestCard').disabled=state.cartao;$('requestCard').textContent=state.cartao?'Cartão já solicitado':'Solicitar cartão';
   const a=$('accountInfo');a.replaceChildren();row(a,'Nome · '+state.nome);row(a,'CDP · '+state.cdp);if(state.email)row(a,'E-mail · '+state.email);
   const h=$('movements');h.replaceChildren();if(!state.movimentos.length)row(h,'Nenhuma movimentação ainda.');
-  state.movimentos.forEach(m=>row(h,(m.destino===active?'Recebido de ':'Enviado para ')+(m.destino===active?m.origem:m.destino)+' · '+(m.destino===active?'+':'−')+money(m.valor)+' · '+new Date(m.data).toLocaleString('pt-BR')));
+  state.movimentos.forEach(m=>m.tipo==='geracao'?row(h,'Gerador · +'+money(m.valor)+' · '+new Date(m.data).toLocaleString('pt-BR')):row(h,(m.destino===active?'Recebido de ':'Enviado para ')+(m.destino===active?(m.nome_origem||'Conta desconhecida'):(m.nome_destino||m.destino==='Tesouro FlopBank'&&'Tesouro FlopBank'||'Conta desconhecida'))+' · '+(m.destino===active?'+':'−')+money(m.valor)+' · '+new Date(m.data).toLocaleString('pt-BR')));
 }
 async function refresh(){if(!active)return;const id=active;const s=await api('/api/conta?cdp='+encodeURIComponent(id));if(id===active){state=s;render()}}
 function accessMode(create){creating=create;$('nameField').hidden=!create;$('emailField').hidden=!create;$('name').required=create;$('accessAction').textContent=create?'Criar perfil':'Abrir perfil';$('register').disabled=create;$('login').disabled=!create}
@@ -130,16 +360,17 @@ $('accessForm').onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;t
   const s=await api('/api/conta?cdp='+encodeURIComponent(cdp));remember(s.cdp);state=s;render();show('bank');e.target.reset();
 }catch(err){msg(err.message,true)}finally{busy=false}};
 $('poxForm').onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;try{
-  const destination=$('destination').value, amount=Math.round(Number($('amount').value)*100);
-  await api('/api/pox',{origem:active,destino:destination,valor:amount});
-  e.target.reset();showPoxSuccess(amount,destination);refresh().catch(()=>{});
+  if(!chosenContact)throw Error('Escolha um destinatário.');
+  const destination=chosenContact.cdp, amount=Math.round(Number($('amount').value)*100);
+  const result=await api('/api/pox',{origem:active,destino:destination,valor:amount});
+  rememberContact(chosenContact);e.target.reset();showPoxSuccess(amount,chosenContact.nome,result.comprovante);refresh().catch(()=>{});
 }catch(err){msg(err.message,true)}finally{busy=false}};
 $('requestCard').onclick=async()=>{if(busy)return;busy=true;try{await api('/api/cartao',{cdp:active});await refresh();msg('Cartão fictício solicitado.')}catch(err){msg(err.message,true)}finally{busy=false}};
 function listProfiles(){const p=$('profiles');p.replaceChildren();profiles().forEach(c=>{const b=document.createElement('button');b.className='secondary wide';b.textContent=c+(c===active?' · Atual':'');b.onclick=async()=>{try{const s=await api('/api/conta?cdp='+encodeURIComponent(c));remember(s.cdp);state=s;render();show('bank')}catch(err){msg(err.message,true)}};p.append(b)})}
 async function go(page){if(page==='switch')listProfiles();show(page);if(active)try{await refresh()}catch(err){msg(err.message,true)}}
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
 $('balance').onclick=()=>go('statement');$('menu').onclick=()=>menu(true);$('closeMenu').onclick=()=>menu(false);$('shade').onclick=()=>menu(false);
-$('back').onclick=()=>go(active?'bank':'access');$('add').onclick=()=>{show('access');accessMode(true);$('accessForm').reset();$('localProfiles').hidden=!profiles().length};
+$('back').onclick=()=>go(({person:'pox',sendAmount:'person',storePay:'pox'})[current]||(active?'bank':'access'));$('add').onclick=()=>{show('access');accessMode(true);$('accessForm').reset();$('localProfiles').hidden=!profiles().length};
 $('logout').onclick=()=>{localStorage.removeItem('flopActive');active='';state=null;show('access');accessMode(false);$('localProfiles').hidden=!profiles().length};
 $('localProfiles').onclick=()=>go('switch');
 function appearance(){document.body.classList.toggle('dark',$('dark').checked);document.body.classList.toggle('no-motion',!$('motion').checked)}
@@ -165,6 +396,139 @@ try{
   paymentOrder=null;$('paymentPreview').hidden=true;$('codeForm').reset();
   showPoxSuccess(order.total,'FlopFashion');await refresh();
 }catch(err){msg(err.message,true)}finally{busy=false}};
+
+
+$('generateForm').onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;
+try{
+  const amount=Number($('generateAmount').value);
+  await api('/api/gerar-fld',{cdp:active,quantidade:amount});
+  await refresh();msg('FlopDollars adicionados ao saldo!');
+}catch(err){msg(err.message,true)}finally{busy=false}};
+
+
+$('tapDemo').onclick=()=>{
+  const scene=document.querySelector('.wallet-scene'), status=$('tapStatus');
+  scene.classList.remove('tapping');void scene.offsetWidth;scene.classList.add('tapping');
+  status.hidden=false;status.textContent='Aproximação simulada. Nenhum valor foi debitado.';
+  clearTimeout(window.tapTimer);window.tapTimer=setTimeout(()=>scene.classList.remove('tapping'),850);
+};
+
+
+const seenIncoming=new Set();let seenAccount='',audioContext=null,toastTimer;
+function activateSound(){
+  if(!$('sound').checked)return;
+  try{const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;
+    audioContext=audioContext||new Audio();if(audioContext.state==='suspended')audioContext.resume().catch(()=>{});
+  }catch(e){}
+}
+document.addEventListener('pointerdown',activateSound,{passive:true});
+document.addEventListener('keydown',activateSound);
+function playChime(){
+  if(!$('sound').checked||!audioContext||audioContext.state!=='running')return;
+  try{const t=audioContext.currentTime;
+    [659.25,830.61,987.77].forEach((freq,i)=>{
+      const osc=audioContext.createOscillator(),gain=audioContext.createGain(),start=t+i*.10;
+      osc.type='sine';osc.frequency.value=freq;gain.gain.setValueAtTime(0,start);
+      gain.gain.linearRampToValueAtTime(.055,start+.025);gain.gain.exponentialRampToValueAtTime(.001,start+.32);
+      osc.connect(gain);gain.connect(audioContext.destination);osc.start(start);osc.stop(start+.34);
+    });
+  }catch(e){}
+}
+function checkIncoming(s){
+  const incoming=s.movimentos.filter(m=>m.destino===s.cdp&&m.id&&!m.tipo);
+  if(seenAccount!==s.cdp){seenAccount=s.cdp;seenIncoming.clear();incoming.forEach(m=>seenIncoming.add(m.id));return}
+  const fresh=incoming.filter(m=>!seenIncoming.has(m.id));
+  incoming.forEach(m=>seenIncoming.add(m.id));
+  if(!fresh.length)return;
+  const m=fresh[0],toast=$('incomingToast');
+  toast.textContent='Pox recebido de '+(m.nome_origem||'uma conta')+' · '+money(m.valor);
+  toast.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.hidden=true,5000);playChime();
+}
+let savingsAction='guardar';
+function openSavings(action){
+  savingsAction=action;
+  const adding=action==='guardar';
+  $('savingsTitle').textContent=adding?'Adicionar ao cofrinho':'Retirar do cofrinho';
+  $('savingsHint').textContent=adding?'O valor sairá do saldo disponível.':'O valor voltará ao saldo disponível.';
+  $('savingsConfirm').textContent=adding?'Adicionar':'Retirar';
+  $('savingsForm').reset();$('savingsError').hidden=true;$('savingsDialog').showModal();
+  $('savingsAmount').focus();
+}
+$('addSavings').onclick=()=>openSavings('guardar');
+$('removeSavings').onclick=()=>openSavings('retirar');
+$('cancelSavings').onclick=()=>$('savingsDialog').close();
+$('savingsForm').onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;
+try{
+  const valor=Math.round(Number($('savingsAmount').value)*100);
+  await api('/api/cofrinho',{cdp:active,valor,acao:savingsAction});
+  $('savingsDialog').close();
+  $('savingsSuccessTitle').textContent=savingsAction==='guardar'?'Valor adicionado!':'Valor retirado!';
+  $('savingsSuccessAmount').textContent=money(valor);
+  $('savingsSuccess').showModal();refresh().catch(()=>{});
+}catch(err){$('savingsError').textContent=err.message;$('savingsError').hidden=false}finally{busy=false}};
+const themes=['lilas','rosa','oceano','dourado'];
+function applyTheme(){themes.forEach(t=>document.body.classList.toggle('theme-'+t,$('theme').value===t))}
+$('theme').value=themes.includes(localStorage.getItem('flopTheme'))?localStorage.getItem('flopTheme'):'lilas';
+$('sound').checked=localStorage.getItem('flopSound')!=='0';applyTheme();
+$('theme').onchange=()=>{applyTheme();localStorage.setItem('flopTheme',$('theme').value)};
+$('sound').onchange=()=>{localStorage.setItem('flopSound',$('sound').checked?'1':'0');if($('sound').checked)activateSound()};
+
+
+let chosenContact=null,lookupTimer,lookupVersion=0;
+function contactBook(){
+  try{return JSON.parse(localStorage.getItem('flopContacts:'+active)||'[]')}catch(e){return []}
+}
+function saveContacts(items){localStorage.setItem('flopContacts:'+active,JSON.stringify(items.slice(0,30)))}
+function rememberContact(c){
+  if(!c)return;
+  const book=contactBook(),old=book.find(x=>x.cdp===c.cdp);
+  saveContacts([{cdp:c.cdp,nome:c.nome,favorite:!!old?.favorite},...book.filter(x=>x.cdp!==c.cdp)]);
+}
+function updateFavorite(){
+  const favorite=contactBook().some(x=>x.cdp===chosenContact?.cdp&&x.favorite);
+  $('favoriteContact').textContent=favorite?'★ Contato favorito':'☆ Favoritar contato';
+  $('favoriteContact').setAttribute('aria-pressed',String(favorite));
+}
+function chooseContact(c){
+  chosenContact={cdp:c.cdp,nome:c.nome};$('selectedName').textContent=c.nome;
+  $('selectedAvatar').textContent=c.nome.trim().slice(0,1).toUpperCase();$('amount').value='';
+  updateFavorite();go('sendAmount');
+}
+function contactButton(c){
+  const b=document.createElement('button');b.type='button';b.className='contact-result';
+  const avatar=document.createElement('span');avatar.className='contact-avatar';avatar.textContent=c.nome.trim().slice(0,1).toUpperCase();
+  const info=document.createElement('span'),name=document.createElement('strong'),sub=document.createElement('small');
+  name.textContent=c.nome;sub.textContent=c.favorite?'★ Favorito · '+c.cdp:c.cdp;info.append(name,sub);b.append(avatar,info);
+  b.onclick=()=>chooseContact(c);return b;
+}
+function renderContacts(){
+  const root=$('contactResults'),digits=$('destination').value.replace(/\D/g,'');
+  root.replaceChildren();
+  const book=contactBook().filter(c=>c.cdp.replace(/\D/g,'').startsWith(digits)).sort((a,b)=>Number(b.favorite)-Number(a.favorite));
+  if(book.length){
+    const title=document.createElement('p');title.className='muted';title.textContent=digits?'Contatos correspondentes':'Favoritos e recentes';root.append(title);
+    book.forEach(c=>root.append(contactButton(c)));
+  }else if(!digits){const p=document.createElement('p');p.className='muted';p.textContent='Seus contatos recentes e favoritos aparecerão aqui.';root.append(p)}
+  if(digits.length!==11)return;
+  const version=++lookupVersion,cdp=$('destination').value;
+  clearTimeout(lookupTimer);lookupTimer=setTimeout(async()=>{
+    try{
+      const account=await api('/api/conta?cdp='+encodeURIComponent(cdp));
+      if(version!==lookupVersion||$('destination').value!==cdp)return;
+      if(book.some(c=>c.cdp===account.cdp))return;
+      root.replaceChildren();const title=document.createElement('p');title.className='muted';title.textContent='Perfil encontrado · toque para selecionar';
+      root.append(title,contactButton({cdp:account.cdp,nome:account.nome}));
+    }catch(err){if(version===lookupVersion){const p=document.createElement('p');p.className='muted';p.textContent='Perfil não encontrado para esse CDP.';root.replaceChildren(p)}}
+  },350);
+}
+$('destination').addEventListener('input',()=>{lookupVersion++;clearTimeout(lookupTimer);renderContacts()});
+$('favoriteContact').onclick=()=>{
+  if(!chosenContact)return;
+  const book=contactBook(),old=book.find(c=>c.cdp===chosenContact.cdp);
+  const favorite=!old?.favorite;
+  saveContacts([{...chosenContact,favorite},...book.filter(c=>c.cdp!==chosenContact.cdp)]);updateFavorite();
+};
+$('poxSuccess').addEventListener('close',()=>{if(current==='sendAmount'||current==='storePay')go('pox')});
 
 setInterval(()=>{if(active&&!busy)refresh().catch(()=>{})},3000);
 </script></body></html>

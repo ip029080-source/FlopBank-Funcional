@@ -572,7 +572,7 @@ function chooseProfile(id){
  $('shell').classList.remove('in-chat');$('conversation').hidden=true;$('welcome').hidden=false;refresh();
 }
 async function showProfiles(){
- try{people=await api('/api/profiles')}catch(e){error('profileError',e)}
+ try{people=await api('/chat/api/profiles')}catch(e){error('profileError',e)}
  const details=$('profileDetails');details.hidden=!profile;
  if(profile)details.textContent=[profileDetails.cdp,profileDetails.email].filter(Boolean).join(' · ')||'Perfil antigo sem CDP e e-mail.';
  const root=$('profileList');root.replaceChildren();
@@ -621,7 +621,7 @@ $('chatAlert').onclick=()=>{if(alertRoom)openRoom(alertRoom);$('chatAlert').hidd
 async function refresh(){
  if(!profile||loading)return;loading=true;const current=profile;
  try{
-  const data=await api('/api/state?profile='+encodeURIComponent(current));if(current!==profile)return;
+  const data=await api('/chat/api/state?profile='+encodeURIComponent(current));if(current!==profile)return;
   people=data.profiles;rooms=data.rooms;profileDetails=data.details||{};nicknames=data.nicknames||{};checkMessages(rooms,current);
   const me=people.find(p=>p.id===profile);if(me){$('myName').textContent=me.name;avatar($('myAvatar'),me.name,me.photo)}
   renderRooms();if(room){
@@ -657,11 +657,11 @@ function openRoom(id){
 }
 async function loadMessages(){
  const id=room,me=profile;if(!id)return;
- const data=await api('/api/messages?profile='+encodeURIComponent(me)+'&room='+encodeURIComponent(id));
+ const data=await api('/chat/api/messages?profile='+encodeURIComponent(me)+'&room='+encodeURIComponent(id));
  if(id!==room||me!==profile)return;
  const last=data.at(-1);
  if(last&&last.sender!==me&&document.visibilityState==='visible'&&readMarked!==last.id){
-  readMarked=last.id;api('/api/read',{profile:me,room:id}).catch(()=>{readMarked=''});
+  readMarked=last.id;api('/chat/api/read',{profile:me,room:id}).catch(()=>{readMarked=''});
  }
  const signature=JSON.stringify(data);if(signature===lastSignature)return;lastSignature=signature;
  const root=$('messages'),near=root.scrollHeight-root.scrollTop-root.clientHeight<90;
@@ -715,7 +715,7 @@ function showReactions(id){
  });$('reactionDialog').showModal();
 }
 async function toggleReaction(id,emoji){
- try{await api('/api/reaction',{profile,id,emoji});lastSignature='';await loadMessages()}
+ try{await api('/chat/api/reaction',{profile,id,emoji});lastSignature='';await loadMessages()}
  catch(e){error('connectionError',e)}
 }
 function updatePin(r){
@@ -725,14 +725,14 @@ function updatePin(r){
 }
 $('pinRoom').onclick=async()=>{
  const r=rooms.find(x=>x.id===room);if(!r)return;
- try{await api('/api/pin',{profile,room,pinned:!r.pinned});await refresh()}
+ try{await api('/chat/api/pin',{profile,room,pinned:!r.pinned});await refresh()}
  catch(e){error('connectionError',e)}
 };
 $('searchMessages').onclick=()=>{$('messageQuery').value='';$('searchResults').replaceChildren();$('searchDialog').showModal()};
 $('messageSearchForm').onsubmit=async e=>{
  e.preventDefault();if(!room)return;
  try{
-  const hits=await api('/api/search',{profile,room,query:$('messageQuery').value});
+  const hits=await api('/chat/api/search',{profile,room,query:$('messageQuery').value});
   const root=$('searchResults');root.replaceChildren();
   if(!hits.length)root.append(textEl('p','Nenhuma mensagem encontrada.','muted'));
   hits.forEach(hit=>{
@@ -820,7 +820,7 @@ $('contactForm').onsubmit=async e=>{
  e.preventDefault();if(!contactTarget)return;
  try{
   const nickname=$('contactNickname').value.trim();
-  await api('/api/nickname',{owner:profile,target:contactTarget,nickname});
+  await api('/chat/api/nickname',{owner:profile,target:contactTarget,nickname});
   if(nickname)nicknames[contactTarget]=nickname;else delete nicknames[contactTarget];
   $('contactDialog').close();await refresh();
  }catch(err){$('contactError').textContent=err.message;$('contactError').hidden=false}
@@ -867,7 +867,7 @@ async function copyMessage(body){
 async function changeMessage(action,body){
  if(!selectedMessage)return;
  try{
-  await api('/api/message-action',{id:selectedMessage.id,profile,action,body});
+  await api('/chat/api/message-action',{id:selectedMessage.id,profile,action,body});
   ['deleteDialog','editDialog'].forEach(id=>{if($(id).open)$(id).close()});
   lastSignature='';await loadMessages();await refresh();
  }catch(e){error('connectionError',e)}
@@ -883,7 +883,7 @@ function showForward(){
   b.onclick=async()=>{
    if(!selectedMessage)return;b.disabled=true;
    try{
-    await api('/api/send',{profile,room:r.id,body:selectedMessage.body,
+    await api('/chat/api/send',{profile,room:r.id,body:selectedMessage.body,
      media:selectedMessage.media?.data?selectedMessage.media:null,media_from:selectedMessage.media?.url?selectedMessage.id:null,forwarded:true});
     $('forwardDialog').close();messageSound('send');await refresh();
    }catch(e){error('connectionError',e)}finally{b.disabled=false}
@@ -898,7 +898,7 @@ $('contactCdp').oninput=e=>{
  if(mode==='direct')$('createRoom').disabled=true;
  if(field.value.replace(/\D/g,'').length!==11)return;
  const cdp=field.value;root.append(textEl('p','Buscando perfil…','muted'));
- api('/api/find-profile',{cdp}).then(p=>{
+ api('/chat/api/find-profile',{cdp}).then(p=>{
   if(version!==contactLookup||field.value!==cdp)return;
   root.replaceChildren();
   if(p.id===profile){root.append(textEl('p','Esse CDP é da sua conta.','muted'));return}
@@ -962,7 +962,7 @@ $('photoFile').onchange=async e=>{
 $('myProfileForm').onsubmit=async e=>{
  e.preventDefault();if(photoBusy)return;
  try{
-  await api('/api/profile-update',{profile,name:$('editName').value,bio:$('bioField').value,photo:draftPhoto});
+  await api('/chat/api/profile-update',{profile,name:$('editName').value,bio:$('bioField').value,photo:draftPhoto});
   $('myProfileDialog').close();await refresh();
  }catch(err){$('myProfileError').textContent=err.message;$('myProfileError').hidden=false}
 };
@@ -970,17 +970,17 @@ $('directTab').onclick=()=>{mode='direct';renderMembers()};$('groupTab').onclick
 $('roomForm').onsubmit=async e=>{
  e.preventDefault();const members=mode==='direct'?(newContact?[newContact.id]:[]):[...document.querySelectorAll('[name=member]:checked')].map(x=>x.value);
  if(!members.length){error('roomError',Error('Escolha um participante.'));return}
- try{const r=await api('/api/room',{profile,kind:mode,members,title:$('groupName').value});
+ try{const r=await api('/chat/api/room',{profile,kind:mode,members,title:$('groupName').value});
  $('newDialog').close();$('groupName').value='';await refresh();openRoom(r.id);
  }catch(err){error('roomError',err)}
 };
 $('profileForm').onsubmit=async e=>{
- e.preventDefault();try{const p=await api('/api/profile',{name:$('profileName').value,cdp:$('profileCdp').value,email:$('profileEmail').value});e.target.reset();chooseProfile(p.id)}
+ e.preventDefault();try{const p=await api('/chat/api/profile',{name:$('profileName').value,cdp:$('profileCdp').value,email:$('profileEmail').value});e.target.reset();chooseProfile(p.id)}
  catch(err){error('profileError',err)}
 };
 $('sendForm').onsubmit=async e=>{
  e.preventDefault();const body=$('messageInput').value.trim(),id=room;if((!body&&!attachment)||!id)return;
- try{await api('/api/send',{profile,room:id,body:body||(attachment?.kind==='photo'?'[Foto]':'[Áudio]'),media:attachment,reply_to:replyTarget?.id||null});messageSound('send');$('messageInput').value='';clearReply();clearAttachment();await refresh()}
+ try{await api('/chat/api/send',{profile,room:id,body:body||(attachment?.kind==='photo'?'[Foto]':'[Áudio]'),media:attachment,reply_to:replyTarget?.id||null});messageSound('send');$('messageInput').value='';clearReply();clearAttachment();await refresh()}
  catch(err){error('connectionError',err)}
 };
 $('messageInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('sendForm').requestSubmit()}});
@@ -1035,10 +1035,10 @@ async function finishSignup(skip=false){
  $('finishSignup').disabled=$('skipSignupPhoto').disabled=true;
  try{
   if(!signupCreated){
-   const p=await api('/api/profile',{name:$('signupName').value,cdp:$('signupCdp').value,email:$('signupEmail').value});
+   const p=await api('/chat/api/profile',{name:$('signupName').value,cdp:$('signupCdp').value,email:$('signupEmail').value});
    signupCreated=p.id;
   }
-  if(!skip&&signupPhoto)await api('/api/profile-update',{profile:signupCreated,name:$('signupName').value,bio:'',photo:signupPhoto});
+  if(!skip&&signupPhoto)await api('/chat/api/profile-update',{profile:signupCreated,name:$('signupName').value,bio:'',photo:signupPhoto});
   chooseProfile(signupCreated);
  }catch(err){$('signupError').textContent=err.message;$('signupError').hidden=false}
  finally{$('finishSignup').disabled=$('skipSignupPhoto').disabled=false}
