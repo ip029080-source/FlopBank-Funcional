@@ -1,10 +1,14 @@
-Flop Integrado
-app.py é o servidor único.
-flopbank.html, flopmusic.html, flopchat.html e flopfashion.html são as telas.
-Mantenha os arquivos juntos na pasta principal.
+Flop Integrado — versões originais
+app.py reúne os programas do banco, chat e Music.
+index.html é a tela original do banco atualizado.
+chat.html é o FlopChat original com seus recursos.
+loja.html é a FlopFashion original com as imagens.
+flopmusic.html é a versão do Music sem músicas prontas.
+Mantenha todos os arquivos juntos na pasta principal.
+Banco / ou /bank, chat /chat, loja /loja, Music /music.
 Render: Build Command pip install -r requirements.txt
 Render: Start Command python app.py
-Banco /, Music /music, Chat /chat, Loja /loja.
-Chat e loja são demonstrações simples. Use somente dados fictícios.
-Para persistência na hospedagem, configure DATABASE_URL com PostgreSQL.
-Sem ele, os dados podem desaparecer ao reiniciar o serviço.
+Para manter dados na hospedagem, configure DATABASE_URL com PostgreSQL.
+Sem PostgreSQL, SQLite pode perder dados ao reiniciar no Render.
+O fluxo de planos do Music é demonstrativo, sem cobrança diária automática.
+Use apenas dados fictícios.
