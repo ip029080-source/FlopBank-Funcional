@@ -172,11 +172,92 @@ class AppHandler(Handler):
             return
         return super().do_POST()
 
+
+from urllib.parse import urlencode
+
+CATALOG = {"camisa": ("Camisa Galáxia", 2500), "bolsa": ("Bolsa Flop", 4200), "oculos": ("Óculos Neon", 1800)}
+
+def initialize_extras():
+    with database() as db:
+        query(db, "CREATE TABLE IF NOT EXISTS chat_sala (id TEXT PRIMARY KEY, nome TEXT NOT NULL, texto TEXT NOT NULL, data TEXT NOT NULL)")
+        query(db, "CREATE TABLE IF NOT EXISTS loja_pedidos (codigo TEXT PRIMARY KEY, item TEXT NOT NULL, status TEXT NOT NULL)")
+
+class ConnectedHandler(AppHandler):
+    def read_json(self):
+        size = int(self.headers.get("Content-Length", "0"))
+        if not 0 < size <= 4096: raise ValueError("Pedido inválido.")
+        data = json.loads(self.rfile.read(size))
+        if not isinstance(data, dict): raise ValueError("Pedido inválido.")
+        return data
+
+    def do_GET(self):
+        u = urlparse(self.path)
+        q = parse_qs(u.query)
+        files = {"/chat": "chat/flopchat.html", "/loja": "loja/flopfashion.html"}
+        if u.path in files:
+            return self.reply(200, (ROOT / files[u.path]).read_bytes(), "text/html; charset=utf-8")
+        if u.path == "/api/chat/sala":
+            with database() as db:
+                rows = query(db, "SELECT nome,texto,data FROM chat_sala ORDER BY data DESC LIMIT 80").fetchall()
+            return self.reply(200, [{"nome": r[0], "texto": r[1], "data": r[2]} for r in reversed(rows)])
+        if u.path == "/api/loja/catalogo":
+            return self.reply(200, [{"id": k, "nome": v[0], "valor": v[1]} for k,v in CATALOG.items()])
+        if u.path == "/bank/loja":
+            code = q.get("codigo", [""])[0]
+            with database() as db:
+                row = query(db, "SELECT item,status FROM loja_pedidos WHERE codigo=?", (code,)).fetchone()
+            if not row or row[0] not in CATALOG:
+                return self.html("Pedido não encontrado", '<a href="/loja">Voltar à loja</a>', 404)
+            name, amount = CATALOG[row[0]]
+            if row[1] == "pago":
+                return self.html("Compra concluída", '<a href="/loja">Voltar à loja</a>')
+            return self.html("Pagar no FlopBank", '<p>' + escape(name) + ' · ' + f'{amount/100:.2f}'.replace('.', ',') + ' FLD</p><p>Dinheiro fictício. Informe o CDP de demonstração.</p><form method="post" action="/bank/loja/pagar"><input type="hidden" name="codigo" value="' + escape(code, quote=True) + '"><input name="cdp" required placeholder="CDP fictício"><button>Confirmar pagamento</button></form><a href="/loja">Cancelar</a>')
+        return super().do_GET()
+
+    def do_POST(self):
+        path = urlparse(self.path).path
+        try:
+            if path == "/api/chat/sala":
+                data = self.read_json()
+                p = account(data.get("cdp", ""))
+                message = str(data.get("texto", "")).strip()
+                if not 0 < len(message) <= 500: raise ValueError("Escreva até 500 caracteres.")
+                with LOCK, database() as db:
+                    query(db, "INSERT INTO chat_sala (id,nome,texto,data) VALUES (?,?,?,?)",
+                          (str(uuid.uuid4()), p["nome"], message, datetime.now(timezone.utc).isoformat()))
+                return self.reply(200, {"ok": True})
+            if path == "/api/loja/pedidos":
+                item = self.read_json().get("item")
+                if item not in CATALOG: raise ValueError("Produto não encontrado.")
+                code = "LOJA-" + uuid.uuid4().hex
+                with database() as db:
+                    query(db, "INSERT INTO loja_pedidos (codigo,item,status) VALUES (?,?,?)", (code, item, "pendente"))
+                return self.reply(200, {"codigo": code, "link": "/bank/loja?" + urlencode({"codigo": code})})
+            if path == "/bank/loja/pagar":
+                size = int(self.headers.get("Content-Length", "0"))
+                if not 0 < size <= 4096: raise ValueError("Pedido inválido.")
+                form = parse_qs(self.rfile.read(size).decode())
+                code = form.get("codigo", [""])[0]
+                cdp = normalize(form.get("cdp", [""])[0])
+                with LOCK, database() as db:
+                    row = query(db, "SELECT item,status FROM loja_pedidos WHERE codigo=?", (code,)).fetchone()
+                    if not row or row[0] not in CATALOG or row[1] != "pendente":
+                        raise ValueError("Pedido indisponível.")
+                    name, amount = CATALOG[row[0]]
+                    changed = query(db, "UPDATE contas SET saldo=saldo-? WHERE cdp=? AND saldo>=?", (amount, cdp, amount))
+                    if changed.rowcount != 1: raise ValueError("Conta inexistente ou saldo insuficiente.")
+                    query(db, "UPDATE loja_pedidos SET status=? WHERE codigo=?", ("pago", code))
+                    query(db, "INSERT INTO pox (id,origem,destino,valor,data) VALUES (?,?,?,?,?)",
+                          (str(uuid.uuid4()), cdp, "FlopFashion · " + name, amount, datetime.now(timezone.utc).isoformat()))
+                return self.html("Pagamento concluído", '<p>Compra fictícia registrada no extrato.</p><a href="/loja">Voltar à loja</a><a href="/">FlopBank</a>')
+        except (ValueError, TypeError) as exc:
+            return self.reply(400, {"erro": str(exc)})
+        return super().do_POST()
+
 if __name__ == "__main__":
     import sys
     initialize()
     music.initialize(sys.modules[__name__])
+    initialize_extras()
     port = int(os.environ.get("PORT", "8000"))
-    if "PORT" in os.environ and not DATABASE:
-        raise SystemExit("Configure DATABASE_URL para manter os dados na hospedagem.")
-    ThreadingHTTPServer(("0.0.0.0" if "PORT" in os.environ else "127.0.0.1", port), AppHandler).serve_forever()
+    ThreadingHTTPServer(("0.0.0.0" if "PORT" in os.environ else "127.0.0.1", port), ConnectedHandler).serve_forever()
