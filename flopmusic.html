@@ -365,6 +365,21 @@ body.light .settingChoice,body.light .profileSummary{background:#f5effa!importan
 .cancelConfirm[hidden]{display:none!important}.cancelActions{display:flex;gap:8px;margin-top:10px}.cancelActions button{flex:1}
 @keyframes cancelRise{from{opacity:0;transform:translateY(7px) scale(.98)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.cancelConfirm{animation:none}}
+</style><style>
+/* Keep artwork compact in collections and song lists. */
+.tiles{grid-template-columns:repeat(auto-fill,minmax(135px,190px))!important;justify-content:start}
+.tile{min-width:0;max-width:190px}
+.tile .cover,.albumCard .cover,.albumOpen .cover{
+ width:100%!important;max-width:150px!important;aspect-ratio:1!important;height:auto!important;
+}
+.cover{position:relative;overflow:hidden;isolation:isolate;min-width:0}
+.cover>img{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover;display:block}
+.resultRow .cover,.libraryItem .cover,.playlistSong .cover{width:46px!important;height:46px!important;max-width:46px!important;aspect-ratio:1!important;flex:0 0 46px!important}
+.albumHero .cover{max-width:220px}
+@media(max-width:700px){
+ .tiles{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .tile .cover,.albumCard .cover,.albumOpen .cover{max-width:135px!important}
+}
 </style></head><body><section class="welcomeGate" id="welcomeGate" hidden><div class="welcomeBox"><div class="welcomeMark"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="musicMark" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d995ff"/><stop offset=".55" stop-color="#8548e0"/><stop offset="1" stop-color="#51269e"/></linearGradient></defs><rect x="2" y="2" width="60" height="60" rx="20" fill="url(#musicMark)"/><path d="M17 35v-6m8 14V21m8 27V16m8 25V23m8 13v-8" stroke="#dfff83" stroke-width="4.5" stroke-linecap="round"/></svg></div><p class="eyebrow">FLOPMUSIC</p><h1>Bem-vindo ao seu som.</h1><p>Escolha como deseja continuar.</p><div class="welcomeActions"><button class="primary" id="welcomeCreate">Criar uma conta</button><button id="welcomeLogin">Entrar em uma conta existente</button></div></div></section><div id='entrySplash' class='entrySplash' aria-label='Abrindo FlopMusic'><div class='entryBrand'><div class='entryLogo'>♫</div><div class='entryName'>FlopMusic</div><div class='entryLine'></div></div></div>
 <div class="layout"><aside class="side"><div class="brand"><span class="logo"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="musicMark" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d995ff"/><stop offset=".55" stop-color="#8548e0"/><stop offset="1" stop-color="#51269e"/></linearGradient></defs><rect x="2" y="2" width="60" height="60" rx="20" fill="url(#musicMark)"/><path d="M17 35v-6m8 14V21m8 27V16m8 25V23m8 13v-8" stroke="#dfff83" stroke-width="4.5" stroke-linecap="round"/></svg></span> FlopMusic</div><nav class="nav" aria-label="Navegação"><button class="active" data-view="home">⌂ Início</button><button data-view="library">♥ Biblioteca</button><button data-view="artists">🎤 Artistas</button><button id="plansNav">✦ Planos</button></nav><p class="side-note">Floptropica • Estúdio musical</p></aside>
 <main class="content"><div class="top"><span>Seu espaço musical</span><b>✦ Floptropica</b>
@@ -378,7 +393,7 @@ body.light .settingChoice,body.light .profileSummary{background:#f5effa!importan
 <input class="heroSeek" id="heroSeek" type="range" min="0" max="100" value="0" aria-label="Posição da faixa">
 </div><div class="disc" aria-hidden="true"></div></div>
 <div class="block"><h2>Seleção musical</h2><div id="tracksHome" class="tiles"></div></div></section>
-<section id="library" class="section" hidden><h2>Biblioteca</h2><p class="muted">Suas músicas e playlists neste navegador.</p><div class="row"><button class="primary" id="newList">＋ Criar playlist</button></div><div id="lists" class="libraryRows"></div><div class="block"><h2 id="listHeading">♥ Favoritas</h2><div id="libraryTracks" class="tiles"></div></div><div class="block"><h2>Artistas favoritos</h2><div id="favoriteArtists" class="tiles"></div></div><div class="block"><h2>Álbuns favoritos</h2><div id="favoriteAlbums" class="tiles"></div></div></section>
+<section id="library" class="section" hidden><h2>Biblioteca</h2><p class="muted">Suas músicas e playlists neste navegador.</p><div class="row"><button class="primary" id="newList">＋ Criar playlist</button><button id="importOldLibrary" hidden>Importar biblioteca antiga</button></div><div id="lists" class="libraryRows"></div><div class="block"><h2 id="listHeading">♥ Favoritas</h2><div id="libraryTracks" class="tiles"></div></div><div class="block"><h2>Artistas favoritos</h2><div id="favoriteArtists" class="tiles"></div></div><div class="block"><h2>Álbuns favoritos</h2><div id="favoriteAlbums" class="tiles"></div></div></section>
 <section id="artists" class="section" hidden><div class="hero"><div class="hero-copy"><span class="eyebrow">ESTÚDIO</span><h1>Artistas</h1><p>Prepare suas faixas e álbuns.</p><div class="waves" aria-hidden="true"></div></div><div class="disc" aria-hidden="true"></div></div>
 <div class="row"><button class="primary" id="publish">＋ Publicar música</button><button id="album">💿 Montar álbum</button></div>
 <div class="block"><h2>Suas publicações</h2><div id="artistTracks" class="tiles"></div></div><div class="block"><h2>Álbuns</h2><div id="albums" class="tiles"></div></div><p class="muted">Publicações nesta prévia ficam apenas neste navegador.</p></section>
@@ -388,9 +403,33 @@ body.light .settingChoice,body.light .profileSummary{background:#f5effa!importan
 <script>
 const $=id=>document.getElementById(id), audio=$('audio');
 document.querySelectorAll('.waves').forEach(w=>{for(let i=0;i<12;i++)w.append(document.createElement('i'))});
-let uploads=[],lists=read('fmLists',[]),albums=read('fmAlbums',[]),favorites=read('fmFavorites',[]),view='home',selectedList='fav',current=null,queue=[],mode='',urls=new Map();
-function read(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}}
-function save(key,value){try{localStorage.setItem(key,JSON.stringify(value))}catch{}}
+const personalKeys=new Set(['fmLists','fmFavorites','fmFavoriteArtists','fmFavoriteAlbums']);
+let libraryOwner='',uploads=[],lists=[],albums=read('fmAlbums',[]),favorites=[],view='home',selectedList='fav',current=null,queue=[],mode='',urls=new Map();
+function storageKey(key){return personalKeys.has(key)?(libraryOwner?'fmPersonal:'+libraryOwner+':'+key:null):key}
+function read(key,fallback){try{let k=storageKey(key);return k?JSON.parse(localStorage.getItem(k))??fallback:fallback}catch{return fallback}}
+function save(key,value){try{let k=storageKey(key);if(k)localStorage.setItem(k,JSON.stringify(value))}catch{}}
+function reloadPersonalLibrary(){
+ libraryOwner=String(profiles[activeProfile]?.cdp||'').replace(/\D/g,'');
+ lists=read('fmLists',[]);favorites=read('fmFavorites',[]);selectedList='fav';
+ const b=$('importOldLibrary');
+ if(b)b.hidden=!libraryOwner||!!localStorage.getItem('fmLegacyLibraryClaimed')||
+  !['fmLists','fmFavorites','fmFavoriteArtists','fmFavoriteAlbums'].some(k=>{
+   try{return JSON.parse(localStorage.getItem(k)||'[]').length>0}catch{return false}
+  });
+}
+function importPersonalLibrary(){
+ if(!libraryOwner||localStorage.getItem('fmLegacyLibraryClaimed'))return;
+ if(!confirm('Estas coleções antigas não identificam o dono. Importar para o perfil atual?'))return;
+ personalKeys.forEach(k=>{
+  let old=[];try{old=JSON.parse(localStorage.getItem(k)||'[]')}catch{}
+  if(!Array.isArray(old))return;
+  let current=read(k,[]), merged=[...current];
+  old.forEach(x=>{if(!merged.some(y=>typeof x==='object'&&x?y?.id===x.id:y===x))merged.push(x)});
+  save(k,merged);
+ });
+ localStorage.setItem('fmLegacyLibraryClaimed',libraryOwner);
+ reloadPersonalLibrary();render();
+}
 function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2)}
 function db(){return new Promise((res,rej)=>{let r=indexedDB.open('FlopMusicStudio',1);r.onupgradeneeded=()=>r.result.createObjectStore('tracks',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
 async function saveTrack(t){let d=await db();await new Promise((res,rej)=>{let tx=d.transaction('tracks','readwrite');tx.objectStore('tracks').put(t);tx.oncomplete=res;tx.onerror=()=>rej(tx.error)});d.close()}
@@ -488,7 +527,17 @@ function action(label,fn){let b=element('button','',label);b.onclick=fn;pb.appen
 $('prefsClose').onclick=()=>prefs.close();
 $('settingsMenu').onclick=()=>{panel('Configurações');pb.append(element('p','muted','Tema do aplicativo'));['Escuro','Claro'].forEach(t=>action((read('fmTheme','Escuro')===t?'✓ ':'')+t,()=>{applyTheme(t);$('settingsMenu').click()}))};
 let profiles=read('fmDisplayProfiles',[]),activeProfile=read('fmDisplayActive',0);
-function persistProfiles(){save('fmDisplayProfiles',profiles);save('fmDisplayActive',activeProfile)}
+reloadPersonalLibrary();render();
+$('importOldLibrary').onclick=importPersonalLibrary;
+function persistProfiles(){
+ save('fmDisplayProfiles',profiles);save('fmDisplayActive',activeProfile);
+ let previous=libraryOwner;reloadPersonalLibrary();
+ if(previous!==libraryOwner){
+  $('playlistView').hidden=true;
+  if(typeof playbackContext!=='undefined')playbackContext=null;
+  render();
+ }
+}
 function accountPanel(){panel('Conta');
  let p=profiles[activeProfile];
  if(!p){pb.append(element('p','muted','Nenhum perfil local selecionado.'));action('Criar perfil local',newDisplayProfile);return}
