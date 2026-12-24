@@ -595,10 +595,17 @@ async function renderSubscriptions(){
   if(!items.length){row(host,'Nenhuma assinatura paga ainda.');return}
   items.forEach(item=>{
    const card=document.createElement('div');card.className='row';
-   row(card,item.nome);row(card,money(item.valor)+' · pagamento confirmado');
+   row(card,item.nome);row(card,money(item.valor)+' · '+(item.estado||'pagamento anterior'));
+   if(item.proxima&&item.estado==='ativa')row(card,'Próxima cobrança · '+new Date(item.proxima*1000).toLocaleString('pt-BR'));
+   if(item.codigo&&item.estado==='ativa'){
+    const b=document.createElement('button');b.className='secondary';b.textContent='Cancelar assinatura';
+    b.onclick=async()=>{if(!confirm('Cancelar esta assinatura?'))return;
+     try{await api('/api/music/cancelar',{codigo:item.codigo,cdp:active});renderSubscriptions()}catch(e){msg(e.message,true)}};
+    card.append(b);
+   }
    row(card,new Date(item.data).toLocaleString('pt-BR'));host.append(card);
   });
-  row(host,'A cobrança diária automática ainda não está disponível.');
+  row(host,'Cobrança automática a cada 24 horas. Com saldo insuficiente, a assinatura é pausada.');
  }catch(e){msg(e.message,true)}
 }
 const goBeforeSubscriptionList=go;

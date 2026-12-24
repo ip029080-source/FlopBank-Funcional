@@ -382,7 +382,7 @@ body.light .settingChoice,body.light .profileSummary{background:#f5effa!importan
 <section id="artists" class="section" hidden><div class="hero"><div class="hero-copy"><span class="eyebrow">ESTÚDIO</span><h1>Artistas</h1><p>Prepare suas faixas e álbuns.</p><div class="waves" aria-hidden="true"></div></div><div class="disc" aria-hidden="true"></div></div>
 <div class="row"><button class="primary" id="publish">＋ Publicar música</button><button id="album">💿 Montar álbum</button></div>
 <div class="block"><h2>Suas publicações</h2><div id="artistTracks" class="tiles"></div></div><div class="block"><h2>Álbuns</h2><div id="albums" class="tiles"></div></div><p class="muted">Publicações nesta prévia ficam apenas neste navegador.</p></section>
-<section id="plansView" class="section" hidden><span class="eyebrow">FLOPMUSIC PREMIUM</span><h1>Escolha seu plano</h1><p class="muted">Planos fictícios em FlopDollars. O primeiro pagamento é feito no FlopBank.</p><div class="planGrid" id="planGrid"></div><div class="panel" id="planDetail" hidden></div><div class="panel" id="planCodeBox" hidden><h2>Seu código de assinatura</h2><p class="muted">Use este código na prévia do FlopBank.</p><div id="planCode" class="planCode"></div><div class="planLinkActions"><button id="copyPlan">Copiar código</button><a id="openFlopBank" class="bankLink" href="/bank" target="_blank" rel="noopener">Abrir FlopBank ↗</a></div><p class="muted" id="planFeedback"></p></div></section><section id="viewProfile" class="section" hidden></section><section id="playlistView" class="section" hidden></section></main></div>
+<section id="plansView" class="section" hidden><span class="eyebrow">FLOPMUSIC PREMIUM</span><h1>Escolha seu plano</h1><p class="muted">Planos fictícios em FlopDollars. Cobrança automática a cada 24 horas pelo FlopBank.</p><div class="planGrid" id="planGrid"></div><div class="panel" id="planDetail" hidden></div><div class="panel" id="planCodeBox" hidden><h2>Seu código de assinatura</h2><p class="muted">Use este código na prévia do FlopBank.</p><div id="planCode" class="planCode"></div><div class="planLinkActions"><button id="copyPlan">Copiar código</button><a id="openFlopBank" class="bankLink" href="/bank" target="_blank" rel="noopener">Abrir FlopBank ↗</a></div><p class="muted" id="planFeedback"></p></div></section><section id="viewProfile" class="section" hidden></section><section id="playlistView" class="section" hidden></section></main></div>
 <footer class="player"><div class="player-inner"><div class="mini">♫</div><div class="track"><strong id="now">Escolha uma faixa</strong><small id="by" class="muted">FlopMusic</small></div><div class="controls"><button id="prev" aria-label="Anterior">⏮</button><button class="primary" id="play" aria-label="Reproduzir">▶</button><button id="next" aria-label="Próxima">⏭</button></div><div class="progress"><input id="seek" type="range" min="0" max="100" value="0" aria-label="Posição"><div class="times"><span id="elapsed">0:00</span><span id="duration">0:00</span></div></div></div><audio id="audio"></audio></footer>
 <dialog class="dialog" id="dialog"><form id="dialogForm"><h2 id="dialogTitle"></h2><div id="fields"></div><div class="row"><button class="primary" type="submit">Salvar</button><button type="button" id="cancel">Cancelar</button></div><p class="status" id="error" role="status"></p></form></dialog>
 <script>
@@ -1036,7 +1036,7 @@ renderBeautifulAccount=function(){
  confirm.append(element('strong','','Tem certeza?'),element('p','muted','O grupo perderá o Premium de demonstração.'));
  let actions=element('div','cancelActions'),yes=element('button','','Sim'),no=element('button','primary','Não');actions.append(yes,no);confirm.append(actions);card.append(confirm);
  cancel.onclick=()=>{confirm.hidden=false;cancel.hidden=true};no.onclick=()=>{confirm.hidden=true;cancel.hidden=false};
- yes.onclick=()=>{cancelDemoPlan();renderBeautifulAccount();refreshGroupBadge()};
+ yes.onclick=async()=>{try{await cancelPaidSubscription();cancelDemoPlan();renderBeautifulAccount();refreshGroupBadge()}catch(e){alert(e.message)}};
  if(plan.members<2)return;
  let box=element('div','settingsGroup groupBox');box.append(element('h3','','Contas do '+plan.name),element('p','muted','Vagas disponíveis: '+(plan.members-1-g.members.length)));
  let add=element('button','primary','＋ Adicionar conta ao Premium');add.disabled=g.members.length>=plan.members-1;add.onclick=()=>groupDialogOpen(g);box.append(add);
@@ -1073,7 +1073,7 @@ async function reconcileMusicPayment(){
   const response=await fetch('/api/music/pedidos?codigo='+encodeURIComponent(code));
   if(!response.ok)return;
   const data=await response.json();
-  if(data.status!=='confirmado'||data.plan!==pending.plan)return;
+  if(data.status!=='confirmado'||data.assinatura_estado!=='ativa'||data.plan!==pending.plan)return;
   const group=groupFor(profiles[activeProfile]);
   if(!group||group.plan!==pending.plan){
    activateDemoPlan();
@@ -1082,6 +1082,7 @@ async function reconcileMusicPayment(){
   if(updated&&updated.plan===pending.plan){
    if(query)history.replaceState({},'', '/music');
    save('fmPaymentApplied',code);
+   let codes=read('fmSubscriptionCodes',{});codes[profileKey(profiles[activeProfile])]=code;save('fmSubscriptionCodes',codes);
   }
  }catch{}finally{reconciling=false}
 }
@@ -1092,4 +1093,38 @@ setInterval(reconcileMusicPayment,5000);
 reconcileMusicPayment();
 </script>
 
+
+<script>
+async function cancelPaidSubscription(){
+ const p=profiles[activeProfile],key=profileKey(p),g=ownGroup(p);
+ if(!g)return;
+ const code=read('fmSubscriptionCodes',{})[key]||read('fmPaymentApplied','');
+ if(!code)throw Error('Não foi possível localizar o pagamento. Cancele em Minhas assinaturas no FlopBank.');
+ const r=await fetch('/api/music/cancelar',{method:'POST',headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({codigo:code,cdp:p.cdp})});
+ const data=await r.json();if(!r.ok)throw Error(data.erro||'Falha ao cancelar.');
+}
+async function syncBillingState(){
+ const p=profiles[activeProfile];if(!p)return;
+ const key=profileKey(p),codes=read('fmSubscriptionCodes',{});
+ let code=codes[key];
+ if(!code){
+  const pending=read('fmDemoPlan',null),applied=read('fmPaymentApplied','');
+  if(pending&&pending.code===applied&&(!pending.owner||pending.owner===key)&&ownGroup(p)){
+   code=applied;codes[key]=code;save('fmSubscriptionCodes',codes);
+  }
+ }
+ if(!code)return;
+ try{
+  const r=await fetch('/api/music/pedidos?codigo='+encodeURIComponent(code));if(!r.ok)return;
+  const data=await r.json();
+  if(['cancelada','saldo_insuficiente'].includes(data.assinatura_estado)&&ownGroup(p)){
+   cancelDemoPlan();refreshGroupBadge();
+  }
+ }catch{}
+}
+window.addEventListener('focus',syncBillingState);
+setInterval(syncBillingState,15000);
+syncBillingState();
+</script>
 </body></html>

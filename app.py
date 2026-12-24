@@ -769,6 +769,62 @@ chat = load_chat()
 
 PLANS = {"solo": ("Solo", "4,67"), "duo": ("Duo", "6,68"), "family": ("Família", "8,90")}
 
+
+import time
+import logging
+import threading
+from datetime import datetime
+
+DAY = 86400
+
+def initialize_cycles(bank):
+    with bank.database() as db:
+        bank.query(db, """CREATE TABLE IF NOT EXISTS music_ciclos (
+            codigo TEXT PRIMARY KEY, proxima BIGINT NOT NULL, estado TEXT NOT NULL)""")
+        rows = bank.query(db, "SELECT codigo,data FROM music_assinaturas").fetchall()
+        for code, stamp in rows:
+            if not bank.query(db, "SELECT codigo FROM music_ciclos WHERE codigo=?", (code,)).fetchone():
+                try:
+                    due = max(int(datetime.fromisoformat(stamp).timestamp()) + DAY, int(time.time()) + DAY)
+                except ValueError:
+                    due = int(time.time()) + DAY
+                bank.query(db, "INSERT INTO music_ciclos (codigo,proxima,estado) VALUES (?,?,?) ON CONFLICT (codigo) DO NOTHING",
+                           (code, due, "ativa"))
+
+def charge_due(bank):
+    now = int(time.time())
+    with bank.database() as db:
+        due = bank.query(db, """SELECT c.codigo,c.proxima,a.cdp,a.valor FROM music_ciclos c
+            JOIN music_assinaturas a ON a.codigo=c.codigo
+            WHERE c.estado='ativa' AND c.proxima<=?""", (now,)).fetchall()
+    for code, next_due, cdp, amount in due:
+        # One transaction per subscription. The conditional update also coordinates server instances.
+        with bank.LOCK, bank.database() as db:
+            current = next_due
+            while current <= now:
+                claim = bank.query(db, """UPDATE music_ciclos SET proxima=?
+                    WHERE codigo=? AND proxima=? AND estado='ativa'""", (current + DAY, code, current))
+                if claim.rowcount != 1:
+                    break
+                debit = bank.query(db, "UPDATE contas SET saldo=saldo-? WHERE cdp=? AND saldo>=?", (amount, cdp, amount))
+                if debit.rowcount != 1:
+                    bank.query(db, "UPDATE music_ciclos SET estado='saldo_insuficiente' WHERE codigo=?", (code,))
+                    break
+                stamp = bank.now()
+                bank.query(db, "INSERT INTO pox (id,origem,destino,valor,data) VALUES (?,?,?,?,?)",
+                           (str(bank.uuid.uuid4()), cdp, "FlopMusic", amount, stamp))
+                current += DAY
+
+def start_billing(bank):
+    def run():
+        while True:
+            try:
+                charge_due(bank)
+            except Exception:
+                logging.exception("Falha ao processar cobranças do Music")
+            time.sleep(60)
+    threading.Thread(target=run, daemon=True, name="music-billing").start()
+
 def music_initialize(bank):
     with bank.database() as db:
         bank.query(db, "CREATE TABLE IF NOT EXISTS music_pedidos (codigo TEXT PRIMARY KEY, plano TEXT NOT NULL, status TEXT NOT NULL)")
@@ -786,22 +842,23 @@ def music_get(handler, url, bank):
         try:
             cdp = bank.normalize(q.get("cdp", [""])[0])
             with bank.database() as db:
-                rows = bank.query(db, "SELECT codigo,plano,valor,data FROM music_assinaturas WHERE cdp=? ORDER BY data DESC", (cdp,)).fetchall()
+                rows = bank.query(db, """SELECT a.codigo,a.plano,a.valor,a.data,c.proxima,c.estado FROM music_assinaturas a
+                    JOIN music_ciclos c ON c.codigo=a.codigo WHERE a.cdp=? ORDER BY a.data DESC""", (cdp,)).fetchall()
                 older = bank.query(db, "SELECT valor,data FROM pox WHERE origem=? AND destino=? ORDER BY data DESC", (cdp, "FlopMusic")).fetchall()
             dates = {r[3] for r in rows}
-            items = [{"codigo":r[0],"plano":r[1],"nome":PLANS.get(r[1], ("FlopMusic",))[0],"valor":r[2],"data":r[3]} for r in rows]
+            items = [{"codigo":r[0],"plano":r[1],"nome":PLANS.get(r[1], ("FlopMusic",))[0],"valor":r[2],"data":r[3],"proxima":r[4],"estado":r[5]} for r in rows]
             items.extend({"nome":"FlopMusic · pagamento anterior","valor":r[0],"data":r[1]} for r in older if r[1] not in dates)
             handler.reply(200, items)
         except ValueError as exc:
             handler.reply(400, {"erro":str(exc)})
     elif path == "/api/music/pedidos":
         with bank.database() as db:
-            row = bank.query(db, "SELECT plano,status FROM music_pedidos WHERE codigo=?", (q.get("codigo", [""])[0],)).fetchone()
+            row = bank.query(db, "SELECT p.plano,p.status,c.estado FROM music_pedidos p LEFT JOIN music_ciclos c ON c.codigo=p.codigo WHERE p.codigo=?", (q.get("codigo", [""])[0],)).fetchone()
         if not row or row[0] not in PLANS:
             handler.reply(404, {"erro": "Assinatura não encontrada."})
         else:
             handler.reply(200, {"plan": row[0], "status": row[1], "nome": PLANS[row[0]][0],
-                                "valor": {"solo": 467, "duo": 668, "family": 890}[row[0]]})
+                                "valor": {"solo": 467, "duo": 668, "family": 890}[row[0]], "assinatura_estado": row[2]})
     elif path == "/bank/planos":
         handler.send_response(303)
         handler.send_header("Location", "/bank?" + urlencode({"assinatura": q.get("codigo", [""])[0]}))
@@ -811,6 +868,21 @@ def music_get(handler, url, bank):
     return True
 
 def music_post(handler, url, bank):
+    if url.path == "/api/music/cancelar":
+        try:
+            size = int(handler.headers.get("Content-Length", "0"))
+            if not 0 < size <= 4096: raise ValueError("Pedido inválido.")
+            data = json.loads(handler.rfile.read(size))
+            cdp = bank.normalize(data.get("cdp", ""))
+            code = data.get("codigo", "")
+            with bank.LOCK, bank.database() as db:
+                row = bank.query(db, "SELECT cdp FROM music_assinaturas WHERE codigo=?", (code,)).fetchone()
+                if not row or row[0] != cdp: raise ValueError("Assinatura não encontrada.")
+                bank.query(db, "UPDATE music_ciclos SET estado='cancelada' WHERE codigo=?", (code,))
+            handler.reply(200, {"ok": True})
+        except (ValueError, TypeError) as exc:
+            handler.reply(400, {"erro": str(exc)})
+        return True
     if url.path not in ("/api/music/pedidos", "/api/music/pagar"):
         return False
     try:
@@ -829,7 +901,7 @@ def music_post(handler, url, bank):
         else:
             payer = bank.normalize(data.get("cdp", ""))
             with bank.LOCK, bank.database() as db:
-                row = bank.query(db, "SELECT plano,status FROM music_pedidos WHERE codigo=?", (code,)).fetchone()
+                row = bank.query(db, "SELECT p.plano,p.status,c.estado FROM music_pedidos p LEFT JOIN music_ciclos c ON c.codigo=p.codigo WHERE p.codigo=?", (code,)).fetchone()
                 if not row or row[0] not in PLANS: raise ValueError("Assinatura não encontrada.")
                 if row[1] != "pendente": raise ValueError("Esta assinatura já foi paga.")
                 amount = {"solo": 467, "duo": 668, "family": 890}[row[0]]
@@ -842,6 +914,8 @@ def music_post(handler, url, bank):
                            (str(bank.uuid.uuid4()), payer, "FlopMusic", amount, stamp))
                 bank.query(db, "INSERT INTO music_assinaturas (codigo,cdp,plano,valor,data) VALUES (?,?,?,?,?)",
                            (code, payer, row[0], amount, stamp))
+                bank.query(db, "INSERT INTO music_ciclos (codigo,proxima,estado) VALUES (?,?,?)",
+                           (code, int(time.time()) + DAY, "ativa"))
             handler.reply(200, {"ok": True, "valor": amount, "plan": row[0]})
     except (ValueError, TypeError, KeyError) as exc:
         handler.reply(400, {"erro": str(exc)})
@@ -894,5 +968,7 @@ if __name__ == "__main__":
     bank.initialize()
     chat.initialize()
     music_initialize(bank)
+    initialize_cycles(bank)
+    start_billing(bank)
     port = int(os.environ.get("PORT", "8000"))
     ThreadingHTTPServer(("0.0.0.0" if "PORT" in os.environ else "127.0.0.1", port), Handler).serve_forever()

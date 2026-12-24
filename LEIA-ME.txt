@@ -1,12 +1,11 @@
-Flop — retorno de assinaturas
-Substitua app.py, index.html e flopmusic.html no GitHub.
-Mantenha chat.html, loja.html e requirements.txt.
-Abra o Music no mesmo endereço do servidor, em /music.
-Após pagar no Pox, volte à aba do Music ou use Voltar ao FlopMusic.
-O Music confere o pagamento com o servidor a cada 5 segundos enquanto aberto.
-Use o perfil do Music que gerou o código. Perfis do Music são locais.
-Menu do banco: Minhas assinaturas mostra pagamentos registrados.
-Pagamentos antigos podem aparecer sem nome do plano.
-A cobrança diária automática ainda não está implementada.
-Render: python app.py
-Use PostgreSQL em DATABASE_URL para persistência.
+Flop — cobrança diária
+Substitua app.py, index.html e flopmusic.html. Mantenha chat.html, loja.html e requirements.txt.
+O primeiro pagamento ocorre no Pox. As próximas cobranças vencem a cada 24 horas.
+O servidor verifica os vencimentos a cada minuto e ao iniciar.
+Assinaturas anteriores começam o novo ciclo após a atualização, sem cobrança retroativa.
+Sem saldo, a assinatura é pausada e volta ao Free quando o Music sincronizar.
+O cancelamento em Minhas assinaturas no banco interrompe cobranças futuras.
+Use o mesmo endereço /music e o banco no mesmo servidor.
+Render: python app.py. Configure DATABASE_URL com PostgreSQL para persistência.
+O serviço precisa estar em execução para cobrar. Ao reiniciar, processa vencimentos pendentes.
+Dinheiro fictício. Perfis do Music continuam locais ao navegador.
