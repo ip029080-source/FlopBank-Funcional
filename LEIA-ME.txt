@@ -1,0 +1,10 @@
+Flop Integrado
+app.py é o servidor único.
+flopbank.html, flopmusic.html, flopchat.html e flopfashion.html são as telas.
+Mantenha os arquivos juntos na pasta principal.
+Render: Build Command pip install -r requirements.txt
+Render: Start Command python app.py
+Banco /, Music /music, Chat /chat, Loja /loja.
+Chat e loja são demonstrações simples. Use somente dados fictícios.
+Para persistência na hospedagem, configure DATABASE_URL com PostgreSQL.
+Sem ele, os dados podem desaparecer ao reiniciar o serviço.

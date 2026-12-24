@@ -1,0 +1,23 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FlopChat</title><style>
+*{box-sizing:border-box}body{margin:0;background:#191122;color:#f4eaff;font:16px system-ui;min-height:100vh}
+main{max-width:800px;margin:auto;padding:24px}nav{display:flex;gap:8px;flex-wrap:wrap}a,button{background:#dfef95;color:#231431;border:0;border-radius:12px;padding:11px 16px;text-decoration:none;font:inherit;cursor:pointer}
+article,section{background:#30213d;border:1px solid #604776;border-radius:20px;padding:20px;margin:16px 0;animation:appear .3s ease-out}
+input{padding:12px;border:1px solid #77598a;border-radius:12px;background:#21182c;color:inherit;font:inherit;width:100%;margin:8px 0}
+small{color:#c6b3d6}p{overflow-wrap:anywhere}@keyframes appear{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){article,section{animation:none}}
+</style></head><body><main><nav><a href="/">Banco</a><a href="/music">Music</a><a href="/chat">Chat</a><a href="/loja">Loja</a></nav>
+<h1>FlopChat</h1><small>Sala pública de demonstração. Use dados fictícios.</small>
+<section><label>CDP do FlopBank<input id="cdp" placeholder="000.000.000-00"></label>
+<form id="send"><input id="message" maxlength="500" required placeholder="Escreva uma mensagem"><button>Enviar</button></form><p id="feedback"></p></section><div id="messages"></div></main><script>
+const el=id=>document.getElementById(id);
+async function refresh(){
+ try{let r=await fetch('/api/chat/sala');if(!r.ok)return;let items=await r.json();let host=el('messages');host.replaceChildren();
+ items.forEach(m=>{let a=document.createElement('article'),b=document.createElement('strong'),p=document.createElement('p');b.textContent=m.nome;p.textContent=m.texto;a.append(b,p);host.append(a)})}catch{}
+}
+el('send').onsubmit=async e=>{e.preventDefault();try{
+ let r=await fetch('/api/chat/sala',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({cdp:el('cdp').value,texto:el('message').value})});
+ let d=await r.json();if(!r.ok)throw Error(d.erro);el('message').value='';el('feedback').textContent='Mensagem enviada';refresh()
+ }catch(err){el('feedback').textContent=err.message||'Falha ao conectar.'}};
+refresh();setInterval(refresh,5000);
+</script></body></html>
