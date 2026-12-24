@@ -382,7 +382,7 @@ body.light .settingChoice,body.light .profileSummary{background:#f5effa!importan
 <section id="artists" class="section" hidden><div class="hero"><div class="hero-copy"><span class="eyebrow">ESTÚDIO</span><h1>Artistas</h1><p>Prepare suas faixas e álbuns.</p><div class="waves" aria-hidden="true"></div></div><div class="disc" aria-hidden="true"></div></div>
 <div class="row"><button class="primary" id="publish">＋ Publicar música</button><button id="album">💿 Montar álbum</button></div>
 <div class="block"><h2>Suas publicações</h2><div id="artistTracks" class="tiles"></div></div><div class="block"><h2>Álbuns</h2><div id="albums" class="tiles"></div></div><p class="muted">Publicações nesta prévia ficam apenas neste navegador.</p></section>
-<section id="plansView" class="section" hidden><span class="eyebrow">FLOPMUSIC PREMIUM</span><h1>Escolha seu plano</h1><p class="muted">Planos fictícios em FlopDollars. Cobrança automática a cada 24 horas pelo FlopBank.</p><div class="planGrid" id="planGrid"></div><div class="panel" id="planDetail" hidden></div><div class="panel" id="planCodeBox" hidden><h2>Seu código de assinatura</h2><p class="muted">Use este código na prévia do FlopBank.</p><div id="planCode" class="planCode"></div><div class="planLinkActions"><button id="copyPlan">Copiar código</button><a id="openFlopBank" class="bankLink" href="/bank" target="_blank" rel="noopener">Abrir FlopBank ↗</a></div><p class="muted" id="planFeedback"></p></div></section><section id="viewProfile" class="section" hidden></section><section id="playlistView" class="section" hidden></section></main></div>
+<section id="plansView" class="section" hidden><span class="eyebrow">FLOPMUSIC PREMIUM</span><h1>Escolha seu plano</h1><p class="muted">Planos fictícios em FlopDollars. Compra única do plano Solo pelo FlopBank.</p><div class="planGrid" id="planGrid"></div><div class="panel" id="planDetail" hidden></div><div class="panel" id="planCodeBox" hidden><h2>Seu código de assinatura</h2><p class="muted">Copie o código e pague em Pox → Pagar loja.</p><div id="planCode" class="planCode"></div><div class="planLinkActions"><button id="copyPlan">Copiar código</button><a id="openFlopBank" class="bankLink" href="/bank" target="_blank" rel="noopener">Abrir FlopBank ↗</a></div><p class="muted" id="planFeedback"></p></div></section><section id="viewProfile" class="section" hidden></section><section id="playlistView" class="section" hidden></section></main></div>
 <footer class="player"><div class="player-inner"><div class="mini">♫</div><div class="track"><strong id="now">Escolha uma faixa</strong><small id="by" class="muted">FlopMusic</small></div><div class="controls"><button id="prev" aria-label="Anterior">⏮</button><button class="primary" id="play" aria-label="Reproduzir">▶</button><button id="next" aria-label="Próxima">⏭</button></div><div class="progress"><input id="seek" type="range" min="0" max="100" value="0" aria-label="Posição"><div class="times"><span id="elapsed">0:00</span><span id="duration">0:00</span></div></div></div><audio id="audio"></audio></footer>
 <dialog class="dialog" id="dialog"><form id="dialogForm"><h2 id="dialogTitle"></h2><div id="fields"></div><div class="row"><button class="primary" type="submit">Salvar</button><button type="button" id="cancel">Cancelar</button></div><p class="status" id="error" role="status"></p></form></dialog>
 <script>
@@ -771,23 +771,37 @@ function syncPlaylistNowPlaying(){
 const renderPlaylistBeforeState=playlistScreen;
 playlistScreen=function(id){renderPlaylistBeforeState(id);syncPlaylistNowPlaying()};
 </script><script>
-const planData=[
- {id:'solo',name:'Solo',real:21,fld:'140,28',daily:'4,67',members:1,tag:'SEU SOM'},
- {id:'duo',name:'Duo',real:30,fld:'200,40',daily:'6,68',members:2,tag:'DOIS JUNTOS',featured:true},
- {id:'family',name:'Família',real:40,fld:'267,20',daily:'8,90',members:6,tag:'ATÉ 6 CONTAS'}
-];
-let chosenPlan=null;
-function showPlans(){closeMenu();['home','library','artists','searchResults','viewProfile','playlistView'].forEach(id=>{if($(id))$(id).hidden=true});$('plansView').hidden=false;$('planDetail').hidden=true;$('planCodeBox').hidden=true;document.querySelectorAll('[data-view]').forEach(b=>b.classList.remove('active'));profileNav.classList.remove('active');$('plansNav').classList.add('active');let g=$('planGrid');g.hidden=false;g.replaceChildren();planData.forEach(p=>{let c=element('article','planCard'+(p.featured?' featured':''));c.append(element('div','planBadge',p.tag),element('h2','',p.name),element('div','planPrice',p.daily+' FLD'),element('p','muted','por dia'),element('ul','',p.members===6?'Até 6 contas':'Até '+p.members+' conta'+(p.members===1?'':'s')));let b=element('button',p.featured?'primary':'','Escolher '+p.name);b.onclick=()=>showPlanDetail(p);c.append(b);g.append(c)})}
-function showPlanDetail(p){
- chosenPlan=p;$('planGrid').hidden=true;$('planCodeBox').hidden=true;let d=$('planDetail');d.hidden=false;d.className='panel planDetail';d.replaceChildren();
- d.append(element('button','','← Voltar aos planos'));d.querySelector('button').onclick=()=>{d.hidden=true;$('planGrid').hidden=false};
- d.append(element('p','eyebrow','CONFIRA SEU PLANO'),element('h2','',p.name),element('p','planAmount',p.daily+' FLD / dia'),element('p','muted','Este plano é debitado diariamente.'));
- let facts=element('div','planFacts');facts.append(element('div','planFact','🔄 Cobrança diária'),element('div','planFact','👥 Até '+p.members+' conta'+(p.members===1?'':'s')));d.append(facts);
- d.append(element('p','muted','Ao continuar, será gerado um código para a prévia do FlopBank. A ativação e as cobranças ainda são demonstrativas.'));
- let b=element('button','primary','Gerar código do plano');b.onclick=async()=>{let code='FM-'+p.id.toUpperCase()+'-'+crypto.randomUUID().replaceAll('-','').slice(0,10).toUpperCase();try{let r=await fetch('/api/music/pedidos',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code,plan:p.id})});if(!r.ok)throw Error();}catch{alert('Não foi possível conectar ao FlopBank.');return}
- localStorage.setItem('fmDemoPlan',JSON.stringify({plan:p.id,code,owner:profileKey(profiles[activeProfile])}));$('planCode').textContent=code;$('planFeedback').textContent='Código de demonstração gerado. Nenhuma cobrança foi feita.';d.hidden=true;$('planCodeBox').hidden=false};d.append(b)
-}
 
+const planData=[{id:'solo',name:'Solo',members:1,tag:'SEU SOM'}];
+let chosenPlan=null;
+function showPlans(){
+ closeMenu();['home','library','artists','searchResults','viewProfile','playlistView'].forEach(id=>{if($(id))$(id).hidden=true});
+ $('plansView').hidden=false;$('planDetail').hidden=true;$('planCodeBox').hidden=true;
+ document.querySelectorAll('[data-view]').forEach(b=>b.classList.remove('active'));profileNav.classList.remove('active');$('plansNav').classList.add('active');
+ const grid=$('planGrid');grid.hidden=false;grid.replaceChildren();
+ const card=element('article','planCard featured');
+ card.append(element('div','planBadge','SEU SOM'),element('h2','','Solo'),element('div','planPrice','550 FLD'),element('p','muted','Compra única'));
+ const b=element('button','primary',activeDemoPlan()?'Seu plano':'Escolher Solo');
+ b.disabled=!!activeDemoPlan();b.onclick=()=>showPlanDetail(planData[0]);card.append(b);grid.append(card)
+}
+function showPlanDetail(p){
+ $('planGrid').hidden=true;$('planCodeBox').hidden=true;
+ const d=$('planDetail');d.hidden=false;d.className='panel planDetail';d.replaceChildren();
+ const back=element('button','','← Voltar aos planos');back.onclick=showPlans;d.append(back);
+ d.append(element('p','eyebrow','PLANO SOLO'),element('h2','','Solo'),element('p','planAmount','550 FLD'),element('p','muted','Pagamento único pelo Pox, na opção Pagar loja.'));
+ const b=element('button','primary','Gerar código de compra');
+ b.onclick=async()=>{
+  const owner=profileKey(profiles[activeProfile]);if(!owner){alert('Entre no seu perfil do Music primeiro.');return}
+  b.disabled=true;
+  try{
+   const r=await fetch('/api/music/comprar',{method:'POST'});const order=await r.json();
+   if(!r.ok)throw Error(order.erro||'Falha ao gerar código.');
+   save('fmDemoPlan',{plan:'solo',code:order.codigo,owner});$('planCode').textContent=order.codigo;
+   $('planFeedback').textContent='Código pronto. Pague em Pox → Pagar loja.';
+   d.hidden=true;$('planCodeBox').hidden=false;
+  }catch(e){alert(e.message)}finally{b.disabled=false}
+ };d.append(b)
+}
 $('plansNav').onclick=showPlans;
 $('copyPlan').onclick=async()=>{try{await navigator.clipboard.writeText($('planCode').textContent);$('planFeedback').textContent='Código copiado.'}catch{$('planFeedback').textContent='Selecione e copie o código.'}};
 </script><script>
@@ -917,7 +931,7 @@ function showBrandIntro(message,duration=1400){
 }
 showBrandIntro('Seu espaço musical',1450);
 </script><script>
-function activeDemoPlan(){return read('fmPremiumDemo',false)?read('fmDemoPlan',null):null}
+function activeDemoPlan(){let g=groupFor(profiles[activeProfile]);return g?.plan==='solo'?{plan:'solo'}:null}
 function activateDemoPlan(){
  let plan=read('fmDemoPlan',null);if(!plan)return;
  save('fmPremiumDemo',true);save('fmShuffleDemo',false);showPlans();
@@ -941,13 +955,13 @@ showPlans=function(){
 };
 $('plansNav').onclick=showPlans;
 let activate=element('button','primary','Simular pagamento e ativar plano');
-activate.hidden=true;$('openFlopBank').onclick=e=>{const code=$('planCode').textContent;if(!code){e.preventDefault();return}e.currentTarget.href=new URL('/bank?assinatura='+encodeURIComponent(code),location.origin).href};
+activate.hidden=true;$('openFlopBank').onclick=e=>{const code=$('planCode').textContent;if(!code){e.preventDefault();return}e.currentTarget.href=new URL('/bank?compra='+encodeURIComponent(code),location.origin).href};
 $('planCodeBox').append(activate);
 const accountBeforePlanStatus=renderBeautifulAccount;
 renderBeautifulAccount=function(){
  accountBeforePlanStatus();let plan=activeDemoPlan(),p=planData.find(x=>x.id===plan?.plan);
  let card=element('div','planStatusCard'),line=element('div','planStatusLine'),info=element('div');
- info.append(element('strong','','Plano '+(p?.name||'Free')),element('p','muted',p?p.daily+' FLD por dia':'Com anúncios e modo aleatório'));
+ info.append(element('strong','','Plano '+(p?.name||'Free')),element('p','muted',p?'550 FLD · compra única':'Com anúncios e modo aleatório'));
  line.append(info);card.append(line);pb.prepend(card);
  if(!p)return;
  let cancel=element('button','','Cancelar');line.append(cancel);
@@ -976,7 +990,7 @@ $('accountMenu').onclick=renderBeautifulAccount;
 const groupDialog=$('groupDialog'),groupBody=$('groupBody');
 $('groupBack').onclick=()=>groupDialog.close();
 function profileKey(p){return p ? String(p.cdp||'').replace(/\D/g,'') : ''}
-function groupStore(){return read('fmPlanGroups',[])}
+function groupStore(){return read('fmPlanGroups',[]).filter(g=>g.plan==='solo')}
 function groupFor(p){let k=profileKey(p);return k?groupStore().find(g=>g.owner===k||g.members.includes(k)):null}
 function ownGroup(p){let k=profileKey(p);return k?groupStore().find(g=>g.owner===k):null}
 function person(k){return profiles.find(p=>profileKey(p)===k)}
@@ -1028,15 +1042,10 @@ renderBeautifulAccount=function(){
  accountBeforePlanStatus();
  let p=profiles[activeProfile],g=groupFor(p),plan=planData.find(x=>x.id===g?.plan),owner=!!g&&g.owner===profileKey(p);
  let card=element('div','planStatusCard'),line=element('div','planStatusLine'),info=element('div');
- info.append(element('strong','','Plano '+(plan?.name||'Free')),element('p','muted',plan?plan.daily+' FLD por dia':'Com anúncios e modo aleatório'));line.append(info);card.append(line);pb.prepend(card);
+ info.append(element('strong','','Plano '+(plan?.name||'Free')),element('p','muted',plan?'550 FLD · compra única':'Com anúncios e modo aleatório'));line.append(info);card.append(line);pb.prepend(card);
  if(!g||!plan)return;
  if(!owner){card.append(element('p','muted','Titular: '+(person(g.owner)?.name||'Conta')));return}
- let cancel=element('button','','Cancelar');line.append(cancel);
- let confirm=element('div','cancelConfirm');confirm.hidden=true;
- confirm.append(element('strong','','Tem certeza?'),element('p','muted','O grupo perderá o Premium de demonstração.'));
- let actions=element('div','cancelActions'),yes=element('button','','Sim'),no=element('button','primary','Não');actions.append(yes,no);confirm.append(actions);card.append(confirm);
- cancel.onclick=()=>{confirm.hidden=false;cancel.hidden=true};no.onclick=()=>{confirm.hidden=true;cancel.hidden=false};
- yes.onclick=async()=>{try{await cancelPaidSubscription();cancelDemoPlan();renderBeautifulAccount();refreshGroupBadge()}catch(e){alert(e.message)}};
+ card.append(element('p','muted','Plano Solo adquirido por compra única.'));
  if(plan.members<2)return;
  let box=element('div','settingsGroup groupBox');box.append(element('h3','','Contas do '+plan.name),element('p','muted','Vagas disponíveis: '+(plan.members-1-g.members.length)));
  let add=element('button','primary','＋ Adicionar conta ao Premium');add.disabled=g.members.length>=plan.members-1;add.onclick=()=>groupDialogOpen(g);box.append(add);
@@ -1055,76 +1064,23 @@ refreshGroupBadge();
 </script>
 
 
-<script>
-let reconciling=false;
-async function reconcileMusicPayment(){
- if(reconciling)return;
- const query=new URLSearchParams(location.search).get('plano');
- const pending=read('fmDemoPlan',null);
- const code=query||pending?.code;
- if(!code||!pending||pending.code!==code||!profiles[activeProfile])return;
- if(read('fmPaymentApplied','')===code){
-  if(query)history.replaceState({},'', '/music');
-  return;
- }
- if(pending.owner&&pending.owner!==profileKey(profiles[activeProfile]))return;
- reconciling=true;
- try{
-  const response=await fetch('/api/music/pedidos?codigo='+encodeURIComponent(code));
-  if(!response.ok)return;
-  const data=await response.json();
-  if(data.status!=='confirmado'||data.assinatura_estado!=='ativa'||data.plan!==pending.plan)return;
-  const group=groupFor(profiles[activeProfile]);
-  if(!group||group.plan!==pending.plan){
-   activateDemoPlan();
-  }
-  const updated=groupFor(profiles[activeProfile]);
-  if(updated&&updated.plan===pending.plan){
-   if(query)history.replaceState({},'', '/music');
-   save('fmPaymentApplied',code);
-   let codes=read('fmSubscriptionCodes',{});codes[profileKey(profiles[activeProfile])]=code;save('fmSubscriptionCodes',codes);
-  }
- }catch{}finally{reconciling=false}
-}
-window.addEventListener('pageshow',reconcileMusicPayment);
-window.addEventListener('focus',reconcileMusicPayment);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)reconcileMusicPayment()});
-setInterval(reconcileMusicPayment,5000);
-reconcileMusicPayment();
-</script>
-
 
 <script>
-async function cancelPaidSubscription(){
- const p=profiles[activeProfile],key=profileKey(p),g=ownGroup(p);
- if(!g)return;
- const code=read('fmSubscriptionCodes',{})[key]||read('fmPaymentApplied','');
- if(!code)throw Error('Não foi possível localizar o pagamento. Cancele em Minhas assinaturas no FlopBank.');
- const r=await fetch('/api/music/cancelar',{method:'POST',headers:{'Content-Type':'application/json'},
-  body:JSON.stringify({codigo:code,cdp:p.cdp})});
- const data=await r.json();if(!r.ok)throw Error(data.erro||'Falha ao cancelar.');
-}
-async function syncBillingState(){
- const p=profiles[activeProfile];if(!p)return;
- const key=profileKey(p),codes=read('fmSubscriptionCodes',{});
- let code=codes[key];
- if(!code){
-  const pending=read('fmDemoPlan',null),applied=read('fmPaymentApplied','');
-  if(pending&&pending.code===applied&&(!pending.owner||pending.owner===key)&&ownGroup(p)){
-   code=applied;codes[key]=code;save('fmSubscriptionCodes',codes);
-  }
- }
- if(!code)return;
+let checkingPurchase=false;
+async function reconcilePurchase(){
+ const pending=read('fmDemoPlan',null),p=profiles[activeProfile];
+ if(checkingPurchase||!pending||!p||pending.plan!=='solo'||(pending.owner&&pending.owner!==profileKey(p)))return;
+ if(read('fmPaymentApplied','')===pending.code)return;
+ checkingPurchase=true;
  try{
-  const r=await fetch('/api/music/pedidos?codigo='+encodeURIComponent(code));if(!r.ok)return;
-  const data=await r.json();
-  if(['cancelada','saldo_insuficiente'].includes(data.assinatura_estado)&&ownGroup(p)){
-   cancelDemoPlan();refreshGroupBadge();
-  }
- }catch{}
+  const r=await fetch('/api/pedido?codigo='+encodeURIComponent(pending.code));if(!r.ok)return;
+  const order=await r.json();if(order.estado!=='pago'||order.loja!=='FlopMusic')return;
+  activateDemoPlan();
+  if(groupFor(p)?.plan==='solo'){save('fmPaymentApplied',pending.code);showPlans()}
+ }catch{}finally{checkingPurchase=false}
 }
-window.addEventListener('focus',syncBillingState);
-setInterval(syncBillingState,15000);
-syncBillingState();
+window.addEventListener('focus',reconcilePurchase);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)reconcilePurchase()});
+setInterval(reconcilePurchase,5000);reconcilePurchase();
 </script>
 </body></html>

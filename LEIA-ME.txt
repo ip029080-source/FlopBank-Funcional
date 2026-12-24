@@ -1,11 +1,9 @@
-Flop — cobrança diária
+FlopMusic Solo — compra única
+550 FLD pagos no FlopBank em Pox → Pagar loja.
+O código usa o mesmo formato FlopPay da FlopFashion.
+O Music reconhece a compra quando o pagamento é confirmado.
+Sem cobrança diária. Os planos Duo e Família foram retirados.
 Substitua app.py, index.html e flopmusic.html. Mantenha chat.html, loja.html e requirements.txt.
-O primeiro pagamento ocorre no Pox. As próximas cobranças vencem a cada 24 horas.
-O servidor verifica os vencimentos a cada minuto e ao iniciar.
-Assinaturas anteriores começam o novo ciclo após a atualização, sem cobrança retroativa.
-Sem saldo, a assinatura é pausada e volta ao Free quando o Music sincronizar.
-O cancelamento em Minhas assinaturas no banco interrompe cobranças futuras.
-Use o mesmo endereço /music e o banco no mesmo servidor.
-Render: python app.py. Configure DATABASE_URL com PostgreSQL para persistência.
-O serviço precisa estar em execução para cobrar. Ao reiniciar, processa vencimentos pendentes.
-Dinheiro fictício. Perfis do Music continuam locais ao navegador.
+Render: python app.py. Banco e Music devem usar o mesmo servidor.
+Use PostgreSQL em DATABASE_URL para persistência.
+Perfis e a ativação do Music permanecem locais ao navegador.
