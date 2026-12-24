@@ -195,6 +195,8 @@ body[class*="theme-"] :focus-visible{outline-color:var(--t-accent)}
 <section data-page="pox" class="page card" hidden>
 <h1>⚡ Pox</h1><p class="muted">Escolha como deseja pagar.</p>
 <div class="pox-choices">
+<button class="pox-choice" data-go="subscriptionPay"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-13 5 3 3 5-6"/></svg><span>Assinaturas</span></button>
+
 <button class="pox-choice" data-go="person"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 3-8 8-8s8 3 8 8"/></svg><span>Enviar para pessoa</span></button>
 <button class="pox-choice" data-go="storePay"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l2-6h14l2 6M4 12v9h16v-9M9 21v-7h6v7M3 9c0 4 5 4 5 0 0 4 4 4 4 0 0 4 4 4 4 0 0 4 5 4 5 0"/></svg><span>Pagar loja</span></button>
 </div></section>
@@ -209,6 +211,15 @@ body[class*="theme-"] :focus-visible{outline-color:var(--t-accent)}
 <button id="favoriteContact" class="secondary wide">☆ Favoritar contato</button>
 <form id="poxForm"><label for="amount">Valor em FLD</label><input id="amount" type="number" min="0.01" max="1000000" step="0.01" required>
 <button class="wide">Confirmar Pox</button></form></section>
+
+<section data-page="subscriptionPay" class="page card" hidden>
+<h1>Assinaturas</h1><p class="muted">Cole o código gerado pelo FlopMusic.</p>
+<form id="subscriptionForm"><label for="subscriptionCode">Código da assinatura</label>
+<input id="subscriptionCode" required placeholder="FM-DUO-..."><button class="wide secondary">Consultar assinatura</button></form>
+<div id="subscriptionPreview" hidden><div id="subscriptionInfo"></div>
+<button id="subscriptionConfirm" class="wide">Confirmar pagamento</button></div>
+<a id="subscriptionReturn" class="secondary wide" hidden>Voltar ao FlopMusic</a>
+</section>
 <section data-page="storePay" class="page card" hidden>
 <h1>Pagar loja</h1><p class="muted">Cole o código FlopPay criado pela loja.</p>
 <form id="codeForm"><label for="paymentCode">Código da compra</label><input id="paymentCode" required placeholder="FLOPPAY1:...">
@@ -350,7 +361,7 @@ function render(){
   $('requestCard').disabled=state.cartao;$('requestCard').textContent=state.cartao?'Cartão já solicitado':'Solicitar cartão';
   const a=$('accountInfo');a.replaceChildren();row(a,'Nome · '+state.nome);row(a,'CDP · '+state.cdp);if(state.email)row(a,'E-mail · '+state.email);
   const h=$('movements');h.replaceChildren();if(!state.movimentos.length)row(h,'Nenhuma movimentação ainda.');
-  state.movimentos.forEach(m=>m.tipo==='geracao'?row(h,'Gerador · +'+money(m.valor)+' · '+new Date(m.data).toLocaleString('pt-BR')):row(h,(m.destino===active?'Recebido de ':'Enviado para ')+(m.destino===active?(m.nome_origem||'Conta desconhecida'):(m.nome_destino||m.destino==='Tesouro FlopBank'&&'Tesouro FlopBank'||'Conta desconhecida'))+' · '+(m.destino===active?'+':'−')+money(m.valor)+' · '+new Date(m.data).toLocaleString('pt-BR')));
+  state.movimentos.forEach(m=>m.tipo==='geracao'?row(h,'Gerador · +'+money(m.valor)+' · '+new Date(m.data).toLocaleString('pt-BR')):row(h,(m.destino===active?'Recebido de ':'Enviado para ')+(m.destino===active?(m.nome_origem||'Conta desconhecida'):(m.nome_destino||(m.destino==='FlopMusic'&&'FlopMusic')||m.destino==='Tesouro FlopBank'&&'Tesouro FlopBank'||'Conta desconhecida'))+' · '+(m.destino===active?'+':'−')+money(m.valor)+' · '+new Date(m.data).toLocaleString('pt-BR')));
 }
 async function refresh(){if(!active)return;const id=active;const s=await api('/api/conta?cdp='+encodeURIComponent(id));if(id===active){state=s;render()}}
 function accessMode(create){creating=create;$('nameField').hidden=!create;$('emailField').hidden=!create;$('name').required=create;$('accessAction').textContent=create?'Criar perfil':'Abrir perfil';$('register').disabled=create;$('login').disabled=!create}
@@ -370,7 +381,7 @@ function listProfiles(){const p=$('profiles');p.replaceChildren();profiles().for
 async function go(page){if(page==='switch')listProfiles();show(page);if(active)try{await refresh()}catch(err){msg(err.message,true)}}
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
 $('balance').onclick=()=>go('statement');$('menu').onclick=()=>menu(true);$('closeMenu').onclick=()=>menu(false);$('shade').onclick=()=>menu(false);
-$('back').onclick=()=>go(({person:'pox',sendAmount:'person',storePay:'pox'})[current]||(active?'bank':'access'));$('add').onclick=()=>{show('access');accessMode(true);$('accessForm').reset();$('localProfiles').hidden=!profiles().length};
+$('back').onclick=()=>go(({person:'pox',sendAmount:'person',storePay:'pox',subscriptionPay:'pox'})[current]||(active?'bank':'access'));$('add').onclick=()=>{show('access');accessMode(true);$('accessForm').reset();$('localProfiles').hidden=!profiles().length};
 $('logout').onclick=()=>{localStorage.removeItem('flopActive');active='';state=null;show('access');accessMode(false);$('localProfiles').hidden=!profiles().length};
 $('localProfiles').onclick=()=>go('switch');
 function appearance(){document.body.classList.toggle('dark',$('dark').checked);document.body.classList.toggle('no-motion',!$('motion').checked)}
@@ -531,4 +542,42 @@ $('favoriteContact').onclick=()=>{
 $('poxSuccess').addEventListener('close',()=>{if(current==='sendAmount'||current==='storePay')go('pox')});
 
 setInterval(()=>{if(active&&!busy)refresh().catch(()=>{})},3000);
-</script></body></html>
+</script>
+<script>
+let subscriptionOrder=null;
+const subscriptionQuery=new URLSearchParams(location.search).get('assinatura');
+async function lookupSubscription(){
+ subscriptionOrder=null;$('subscriptionPreview').hidden=true;$('subscriptionReturn').hidden=true;
+ const code=$('subscriptionCode').value.trim();
+ try{
+  const order=await api('/api/music/pedidos?codigo='+encodeURIComponent(code));
+  if(order.status!=='pendente')throw Error('Esta assinatura já foi paga.');
+  subscriptionOrder={code,...order};
+  const info=$('subscriptionInfo');info.replaceChildren();
+  row(info,'FlopMusic · '+order.nome);row(info,'Valor diário · '+money(order.valor));
+  $('subscriptionPreview').hidden=false;msg('');
+ }catch(e){msg(e.message,true)}
+}
+$('subscriptionCode').oninput=()=>{subscriptionOrder=null;$('subscriptionPreview').hidden=true;$('subscriptionReturn').hidden=true};
+$('subscriptionForm').onsubmit=e=>{e.preventDefault();lookupSubscription()};
+$('subscriptionConfirm').onclick=async()=>{
+ if(!subscriptionOrder||!active||busy)return;
+ busy=true;const order=subscriptionOrder;
+ try{
+  const result=await api('/api/music/pagar',{codigo:order.code,cdp:active});
+  subscriptionOrder=null;$('subscriptionPreview').hidden=true;
+  const link=$('subscriptionReturn');link.href='/music?plano='+encodeURIComponent(order.code);link.hidden=false;
+  showPoxSuccess(result.valor,'FlopMusic');await refresh();
+ }catch(e){msg(e.message,true)}finally{busy=false}
+};
+const showBeforeSubscriptions=show;
+show=function(page){
+ showBeforeSubscriptions(page);
+ if(page==='bank'&&subscriptionQuery&&!window.subscriptionOpened){
+  window.subscriptionOpened=true;
+  show('subscriptionPay');$('subscriptionCode').value=subscriptionQuery;
+  history.replaceState({},'', '/bank');lookupSubscription();
+ }
+};
+</script>
+</body></html>

@@ -941,7 +941,7 @@ showPlans=function(){
 };
 $('plansNav').onclick=showPlans;
 let activate=element('button','primary','Simular pagamento e ativar plano');
-activate.textContent='Continuar no FlopBank';activate.onclick=()=>{location.href='/bank/planos?codigo='+encodeURIComponent($('planCode').textContent)};
+activate.textContent='Continuar no FlopBank';activate.onclick=()=>{location.href='/bank?assinatura='+encodeURIComponent($('planCode').textContent)};
 $('planCodeBox').append(activate);
 const accountBeforePlanStatus=renderBeautifulAccount;
 renderBeautifulAccount=function(){

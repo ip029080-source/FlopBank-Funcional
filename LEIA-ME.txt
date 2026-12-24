@@ -1,14 +1,8 @@
-Flop Integrado — versões originais
-app.py reúne os programas do banco, chat e Music.
-index.html é a tela original do banco atualizado.
-chat.html é o FlopChat original com seus recursos.
-loja.html é a FlopFashion original com as imagens.
-flopmusic.html é a versão do Music sem músicas prontas.
-Mantenha todos os arquivos juntos na pasta principal.
-Banco / ou /bank, chat /chat, loja /loja, Music /music.
-Render: Build Command pip install -r requirements.txt
-Render: Start Command python app.py
-Para manter dados na hospedagem, configure DATABASE_URL com PostgreSQL.
-Sem PostgreSQL, SQLite pode perder dados ao reiniciar no Render.
-O fluxo de planos do Music é demonstrativo, sem cobrança diária automática.
-Use apenas dados fictícios.
+Flop Integrado — Assinaturas no Pox
+Substitua app.py, index.html e flopmusic.html. Mantenha chat.html, loja.html e requirements.txt.
+No Pox, escolha Assinaturas, cole o código do FlopMusic e confirme.
+O botão do Music abre a tela Assinaturas do banco com o código preenchido.
+O pagamento fictício debita o valor de um dia e registra a movimentação.
+Cobrança recorrente automática ainda não está implementada.
+Render: python app.py
+Use PostgreSQL em DATABASE_URL para persistência na hospedagem.
