@@ -772,6 +772,9 @@ PLANS = {"solo": ("Solo", "4,67"), "duo": ("Duo", "6,68"), "family": ("Família"
 def music_initialize(bank):
     with bank.database() as db:
         bank.query(db, "CREATE TABLE IF NOT EXISTS music_pedidos (codigo TEXT PRIMARY KEY, plano TEXT NOT NULL, status TEXT NOT NULL)")
+        bank.query(db, """CREATE TABLE IF NOT EXISTS music_assinaturas (
+            codigo TEXT PRIMARY KEY, cdp TEXT NOT NULL, plano TEXT NOT NULL,
+            valor BIGINT NOT NULL, data TEXT NOT NULL)""")
 
 
 def music_get(handler, url, bank):
@@ -779,6 +782,18 @@ def music_get(handler, url, bank):
     q = parse_qs(url.query)
     if path in ("/music", "/music/"):
         handler.reply(200, (bank.ROOT / "flopmusic.html").read_bytes(), "text/html; charset=utf-8")
+    elif path == "/api/music/assinaturas":
+        try:
+            cdp = bank.normalize(q.get("cdp", [""])[0])
+            with bank.database() as db:
+                rows = bank.query(db, "SELECT codigo,plano,valor,data FROM music_assinaturas WHERE cdp=? ORDER BY data DESC", (cdp,)).fetchall()
+                older = bank.query(db, "SELECT valor,data FROM pox WHERE origem=? AND destino=? ORDER BY data DESC", (cdp, "FlopMusic")).fetchall()
+            dates = {r[3] for r in rows}
+            items = [{"codigo":r[0],"plano":r[1],"nome":PLANS.get(r[1], ("FlopMusic",))[0],"valor":r[2],"data":r[3]} for r in rows]
+            items.extend({"nome":"FlopMusic · pagamento anterior","valor":r[0],"data":r[1]} for r in older if r[1] not in dates)
+            handler.reply(200, items)
+        except ValueError as exc:
+            handler.reply(400, {"erro":str(exc)})
     elif path == "/api/music/pedidos":
         with bank.database() as db:
             row = bank.query(db, "SELECT plano,status FROM music_pedidos WHERE codigo=?", (q.get("codigo", [""])[0],)).fetchone()
@@ -822,8 +837,11 @@ def music_post(handler, url, bank):
                 if changed.rowcount != 1: raise ValueError("Assinatura indisponível.")
                 debit = bank.query(db, "UPDATE contas SET saldo=saldo-? WHERE cdp=? AND saldo>=?", (amount, payer, amount))
                 if debit.rowcount != 1: raise ValueError("Conta inexistente ou saldo insuficiente.")
+                stamp = bank.now()
                 bank.query(db, "INSERT INTO pox (id,origem,destino,valor,data) VALUES (?,?,?,?,?)",
-                           (str(bank.uuid.uuid4()), payer, "FlopMusic", amount, bank.now()))
+                           (str(bank.uuid.uuid4()), payer, "FlopMusic", amount, stamp))
+                bank.query(db, "INSERT INTO music_assinaturas (codigo,cdp,plano,valor,data) VALUES (?,?,?,?,?)",
+                           (code, payer, row[0], amount, stamp))
             handler.reply(200, {"ok": True, "valor": amount, "plan": row[0]})
     except (ValueError, TypeError, KeyError) as exc:
         handler.reply(400, {"erro": str(exc)})

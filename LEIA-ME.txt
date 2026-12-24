@@ -1,8 +1,12 @@
-Flop Integrado — Assinaturas no Pox
-Substitua app.py, index.html e flopmusic.html. Mantenha chat.html, loja.html e requirements.txt.
-No Pox, escolha Assinaturas, cole o código do FlopMusic e confirme.
-O botão do Music abre a tela Assinaturas do banco com o código preenchido.
-O pagamento fictício debita o valor de um dia e registra a movimentação.
-Cobrança recorrente automática ainda não está implementada.
+Flop — retorno de assinaturas
+Substitua app.py, index.html e flopmusic.html no GitHub.
+Mantenha chat.html, loja.html e requirements.txt.
+Abra o Music no mesmo endereço do servidor, em /music.
+Após pagar no Pox, volte à aba do Music ou use Voltar ao FlopMusic.
+O Music confere o pagamento com o servidor a cada 5 segundos enquanto aberto.
+Use o perfil do Music que gerou o código. Perfis do Music são locais.
+Menu do banco: Minhas assinaturas mostra pagamentos registrados.
+Pagamentos antigos podem aparecer sem nome do plano.
+A cobrança diária automática ainda não está implementada.
 Render: python app.py
-Use PostgreSQL em DATABASE_URL para persistência na hospedagem.
+Use PostgreSQL em DATABASE_URL para persistência.

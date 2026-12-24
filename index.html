@@ -220,6 +220,11 @@ body[class*="theme-"] :focus-visible{outline-color:var(--t-accent)}
 <button id="subscriptionConfirm" class="wide">Confirmar pagamento</button></div>
 <a id="subscriptionReturn" class="secondary wide" hidden>Voltar ao FlopMusic</a>
 </section>
+
+<section data-page="subscriptionsList" class="page card" hidden>
+<h1>Minhas assinaturas</h1><p class="muted">Pagamentos de assinaturas nesta conta.</p>
+<div id="subscriptionsItems" aria-live="polite"></div>
+</section>
 <section data-page="storePay" class="page card" hidden>
 <h1>Pagar loja</h1><p class="muted">Cole o código FlopPay criado pela loja.</p>
 <form id="codeForm"><label for="paymentCode">Código da compra</label><input id="paymentCode" required placeholder="FLOPPAY1:...">
@@ -274,7 +279,7 @@ body[class*="theme-"] :focus-visible{outline-color:var(--t-accent)}
 <label class="setting">Tema escuro <input id="dark" type="checkbox"></label><label class="setting">Animações <input id="motion" type="checkbox" checked></label></section>
 
 </main>
-<div id="shade" class="shade" hidden></div><aside id="drawer" class="drawer" hidden><h2>Menu</h2><button data-go="account">Conta</button><button data-go="generator">Gerador de FLD</button><button data-go="settings">Configurações</button><button id="closeMenu" class="secondary">Fechar</button></aside>
+<div id="shade" class="shade" hidden></div><aside id="drawer" class="drawer" hidden><h2>Menu</h2><button data-go="account">Conta</button><button data-go="generator">Gerador de FLD</button><button data-go="subscriptionsList">Minhas assinaturas</button><button data-go="settings">Configurações</button><button id="closeMenu" class="secondary">Fechar</button></aside>
 <dialog id="poxSuccess" class="pox-success" aria-labelledby="successTitle" aria-describedby="successRecipient">
   <div class="success-art" id="successArt" aria-hidden="true">
     <div class="success-halo"></div><div class="success-circle"></div>
@@ -381,7 +386,7 @@ function listProfiles(){const p=$('profiles');p.replaceChildren();profiles().for
 async function go(page){if(page==='switch')listProfiles();show(page);if(active)try{await refresh()}catch(err){msg(err.message,true)}}
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
 $('balance').onclick=()=>go('statement');$('menu').onclick=()=>menu(true);$('closeMenu').onclick=()=>menu(false);$('shade').onclick=()=>menu(false);
-$('back').onclick=()=>go(({person:'pox',sendAmount:'person',storePay:'pox',subscriptionPay:'pox'})[current]||(active?'bank':'access'));$('add').onclick=()=>{show('access');accessMode(true);$('accessForm').reset();$('localProfiles').hidden=!profiles().length};
+$('back').onclick=()=>go(({person:'pox',sendAmount:'person',storePay:'pox',subscriptionPay:'pox',subscriptionsList:'bank'})[current]||(active?'bank':'access'));$('add').onclick=()=>{show('access');accessMode(true);$('accessForm').reset();$('localProfiles').hidden=!profiles().length};
 $('logout').onclick=()=>{localStorage.removeItem('flopActive');active='';state=null;show('access');accessMode(false);$('localProfiles').hidden=!profiles().length};
 $('localProfiles').onclick=()=>go('switch');
 function appearance(){document.body.classList.toggle('dark',$('dark').checked);document.body.classList.toggle('no-motion',!$('motion').checked)}
@@ -579,5 +584,24 @@ show=function(page){
   history.replaceState({},'', '/bank');lookupSubscription();
  }
 };
+</script>
+
+<script>
+async function renderSubscriptions(){
+ const host=$('subscriptionsItems');host.replaceChildren();
+ if(!active)return;
+ try{
+  const items=await api('/api/music/assinaturas?cdp='+encodeURIComponent(active));
+  if(!items.length){row(host,'Nenhuma assinatura paga ainda.');return}
+  items.forEach(item=>{
+   const card=document.createElement('div');card.className='row';
+   row(card,item.nome);row(card,money(item.valor)+' · pagamento confirmado');
+   row(card,new Date(item.data).toLocaleString('pt-BR'));host.append(card);
+  });
+  row(host,'A cobrança diária automática ainda não está disponível.');
+ }catch(e){msg(e.message,true)}
+}
+const goBeforeSubscriptionList=go;
+go=async function(page){await goBeforeSubscriptionList(page);if(page==='subscriptionsList')await renderSubscriptions()};
 </script>
 </body></html>
