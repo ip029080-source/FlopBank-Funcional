@@ -556,7 +556,7 @@ function newDisplayProfile(){panel('Novo perfil local');
  if(profiles.length>=2){msg.textContent='O limite é de dois perfis locais.';return}
  profiles.push({name:fields['Nome de usuário'].value.trim(),email:fields['E-mail'].value.trim(),cdp:fields['CDP fictício'].value.trim(),kind:sel.value});activeProfile=profiles.length-1;artistName=profiles[activeProfile].kind==='Cantor'?profiles[activeProfile].name:'';save('fmArtistName',artistName);persistProfiles();accountPanel()});pb.append(msg)
 }
-function switchPanel(){panel('Trocar de conta');profiles.forEach((p,i)=>action(p.name+(i===activeProfile?' ✓':''),()=>{showBrandIntro('Trocando de perfil',950);activeProfile=i;artistName=p.kind==='Cantor'?p.name:'';save('fmArtistName',artistName);persistProfiles();accountPanel()}));if(profiles.length<2)action('Adicionar segundo perfil',newDisplayProfile)}
+function switchPanel(){panel('Trocar de conta');profiles.forEach((p,i)=>action(p.name+(i===activeProfile?' ✓':''),()=>{showBrandIntro('Trocando de perfil',950);activeProfile=i;artistName=p.kind==='Cantor'?p.name:'';save('fmArtistName',artistName);persistProfiles();accountPanel()}));action('＋ Adicionar conta',addAccountChoice)}
 
 const palettes={uva:['Uva','#6533a2','#c36aa9'],oceano:['Oceano','#126c9b','#32a6a0'],rosa:['Rosa','#a43775','#e4799d'],floresta:['Floresta','#287456','#7cae58']};
 function palette(key){document.body.dataset.palette=key;save('fmPalette',key)}
@@ -793,7 +793,7 @@ function renderBeautifulAccount(){
  summary.append(pic,element('div','',p.name));summary.lastChild.append(element('p','muted',p.kind));card.append(summary);
  [['Nome',p.name],['Tipo de perfil',p.kind],['E-mail',p.email||'Não informado'],['CDP',p.cdp||'Não informado']].forEach(([k,v])=>{let r=element('div','accountDetail');r.append(element('span','',k),element('strong','',v));card.append(r)});
  pb.append(card);let actions=element('div','settingsGroup');actions.append(element('h3','','Contas neste aparelho'));
- action('⇄ Trocar de conta',switchPanel);action('＋ Adicionar outro perfil',newDisplayProfile);
+ action('⇄ Trocar de conta',switchPanel);action('＋ Adicionar outro perfil',addAccountChoice);
  let exit=element('button','wideAction dangerAction','↪ Sair do perfil atual');exit.onclick=()=>{activeProfile=-1;artistName='';persistProfiles();renderBeautifulAccount()};actions.append(exit);pb.append(actions)
 }
 function renderBeautifulSettings(){
@@ -1131,5 +1131,41 @@ async function reconcilePurchase(){
 window.addEventListener('focus',reconcilePurchase);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)reconcilePurchase()});
 setInterval(reconcilePurchase,5000);reconcilePurchase();
+</script>
+
+<script>
+function refreshTopAvatar(){
+ const avatar=$('viewMyProfile'),p=profiles[activeProfile];
+ if(!avatar)return;
+ const visual=p?read('fmArtistVisuals',{})[p.name]||{}:{};
+ const photo=p?.photo||visual.photo;
+ avatar.replaceChildren();
+ avatar.setAttribute('aria-label',p?'Ver perfil de '+p.name:'Ver meu perfil');
+ const fallback=()=>{avatar.replaceChildren();avatar.textContent=(p?.name||'♫').slice(0,1).toUpperCase()};
+ if(!photo){fallback();return}
+ const img=new Image();img.alt='';img.onerror=fallback;img.src=photo;avatar.append(img);
+}
+function selectLocalMusicProfile(i){
+ const p=profiles[i];if(!p)return;
+ showBrandIntro('Trocando de perfil',950);
+ activeProfile=i;artistName=p.kind==='Cantor'?p.name:'';
+ save('fmArtistName',artistName);persistProfiles();refreshTopAvatar();accountPanel();
+}
+function existingAccountPanel(){
+ panel('Conta existente');
+ pb.append(element('p','muted','Escolha uma conta já salva neste navegador.'));
+ if(!profiles.length)pb.append(element('p','empty','Nenhuma conta salva neste navegador.'));
+ profiles.forEach((p,i)=>action(p.name+(i===activeProfile?' · Atual':''),()=>selectLocalMusicProfile(i)));
+ action('← Voltar',addAccountChoice);
+}
+function addAccountChoice(){
+ panel('Adicionar conta');
+ pb.append(element('p','muted','Como deseja entrar no FlopMusic?'));
+ action('Entrar em conta existente',existingAccountPanel);
+ action('Criar nova conta',newDisplayProfile);
+}
+const persistProfilesBeforeAvatar=persistProfiles;
+persistProfiles=function(){persistProfilesBeforeAvatar();refreshTopAvatar()};
+refreshTopAvatar();
 </script>
 </body></html>
