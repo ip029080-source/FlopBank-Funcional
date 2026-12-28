@@ -396,7 +396,7 @@ body.light .settingChoice,body.light .profileSummary{background:#f5effa!importan
 <section id="library" class="section" hidden><h2>Biblioteca</h2><p class="muted">Suas músicas e playlists neste navegador.</p><div class="row"><button class="primary" id="newList">＋ Criar playlist</button><button id="importOldLibrary" hidden>Importar biblioteca antiga</button></div><div id="lists" class="libraryRows"></div><div class="block"><h2 id="listHeading">♥ Favoritas</h2><div id="libraryTracks" class="tiles"></div></div><div class="block"><h2>Artistas favoritos</h2><div id="favoriteArtists" class="tiles"></div></div><div class="block"><h2>Álbuns favoritos</h2><div id="favoriteAlbums" class="tiles"></div></div></section>
 <section id="artists" class="section" hidden><div class="hero"><div class="hero-copy"><span class="eyebrow">ESTÚDIO</span><h1>Artistas</h1><p>Prepare suas faixas e álbuns.</p><div class="waves" aria-hidden="true"></div></div><div class="disc" aria-hidden="true"></div></div>
 <div class="row"><button class="primary" id="publish">＋ Publicar música</button><button id="album">💿 Montar álbum</button></div>
-<div class="block"><h2>Suas publicações</h2><div id="artistTracks" class="tiles"></div></div><div class="block"><h2>Álbuns</h2><div id="albums" class="tiles"></div></div><p class="muted">Publicações nesta prévia ficam apenas neste navegador.</p></section>
+<div class="block"><h2>Suas publicações</h2><div id="artistTracks" class="tiles"></div></div><div class="block"><h2>Álbuns</h2><div id="albums" class="tiles"></div></div><p class="muted">Publicações novas ficam no servidor e podem ser ouvidas em outros aparelhos.</p></section>
 <section id="plansView" class="section" hidden><span class="eyebrow">FLOPMUSIC PREMIUM</span><h1>Escolha seu plano</h1><p class="muted">Planos fictícios em FlopDollars. Compra única do plano Solo pelo FlopBank.</p><div class="planGrid" id="planGrid"></div><div class="panel" id="planDetail" hidden></div><div class="panel" id="planCodeBox" hidden><h2>Seu código de assinatura</h2><p class="muted">Copie o código e pague em Pox → Pagar loja.</p><div id="planCode" class="planCode"></div><div class="planLinkActions"><button id="copyPlan">Copiar código</button><a id="openFlopBank" class="bankLink" href="/bank" target="_blank" rel="noopener">Abrir FlopBank ↗</a></div><p class="muted" id="planFeedback"></p></div></section><section id="viewProfile" class="section" hidden></section><section id="playlistView" class="section" hidden></section></main></div>
 <footer class="player"><div class="player-inner"><div class="mini">♫</div><div class="track"><strong id="now">Escolha uma faixa</strong><small id="by" class="muted">FlopMusic</small></div><div class="controls"><button id="prev" aria-label="Anterior">⏮</button><button class="primary" id="play" aria-label="Reproduzir">▶</button><button id="next" aria-label="Próxima">⏭</button></div><div class="progress"><input id="seek" type="range" min="0" max="100" value="0" aria-label="Posição"><div class="times"><span id="elapsed">0:00</span><span id="duration">0:00</span></div></div></div><audio id="audio"></audio></footer>
 <dialog class="dialog" id="dialog"><form id="dialogForm"><h2 id="dialogTitle"></h2><div id="fields"></div><div class="row"><button class="primary" type="submit">Salvar</button><button type="button" id="cancel">Cancelar</button></div><p class="status" id="error" role="status"></p></form></dialog>
@@ -432,8 +432,22 @@ function importPersonalLibrary(){
 }
 function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2)}
 function db(){return new Promise((res,rej)=>{let r=indexedDB.open('FlopMusicStudio',1);r.onupgradeneeded=()=>r.result.createObjectStore('tracks',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
-async function saveTrack(t){let d=await db();await new Promise((res,rej)=>{let tx=d.transaction('tracks','readwrite');tx.objectStore('tracks').put(t);tx.oncomplete=res;tx.onerror=()=>rej(tx.error)});d.close()}
-async function load(){try{let d=await db();let r=d.transaction('tracks').objectStore('tracks').getAll();r.onsuccess=()=>{uploads=r.result;render();d.close()}}catch{}}
+async function publishRequest(path,data){
+ let r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+ let result=await r.json();if(!r.ok)throw Error(result.erro||'Falha ao publicar.');return result;
+}
+async function saveTrack(t){
+ if(!t.file)throw Error('Selecione um áudio.');
+ const audioData=await imageData(t.file);
+ await publishRequest('/api/music/publicar',{id:t.id,name:t.name,artist:t.artist,image:t.image||'',audio:audioData,owner:libraryOwner});
+ t.url='/api/music/audio?id='+encodeURIComponent(t.id);
+}
+async function load(){
+ try{
+  let [tracks,discs]=await Promise.all(['/api/music/faixas','/api/music/albuns'].map(p=>fetch(p).then(r=>{if(!r.ok)throw Error();return r.json()})));
+  uploads=tracks;albums=discs;render();
+ }catch{console.warn('Não foi possível carregar as publicações do servidor.')}
+}
 function all(){return [...uploads]}
 function element(tag,cls,txt){let e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e}
 function nav(v){view=v;['home','library','artists'].forEach(x=>$(x).hidden=x!==v);document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===v));render()}
@@ -490,20 +504,20 @@ $('dialogForm').onsubmit=async e=>{
    if(mode==='album')for(let file of inputs.newTracks.files){let t={id:id(),name:file.name.replace(/\.[^.]+$/,''),artist:artistName,file,image};await saveTrack(t);uploads.push(t);tracks.push(t.id)}
    if(!tracks.length){$('error').textContent='Selecione ou adicione pelo menos uma faixa.';return}
    let p={id:id(),name,tracks,image,artist:mode==='album'?artistName:'Playlist'};
-   if(mode==='album'){albums.push(p);save('fmAlbums',albums)}else{lists.push(p);save('fmLists',lists);selectedList=p.id}
+   if(mode==='album'){await publishRequest('/api/music/album',p);albums.push(p)}else{lists.push(p);save('fmLists',lists);selectedList=p.id}
   }
   $('dialog').close();render()
- }catch{$('error').textContent='Não foi possível salvar neste navegador.'}
+ }catch(err){$('error').textContent=err.message||'Não foi possível publicar.'}
 };
 function play(t){
- if(!t || !t.file)return;
+ if(!t || (!t.file&&!t.url))return;
  if(!advancing){
   let context=playbackContext?.tracks?.filter(x=>x&&x.id);
   if(context?.some(x=>x.id===t.id)){
    queue=prepareQueue(context);if(shuffleEnabled())t=queue[0];
   }else queue=all();
  }
- current=t;syncMiniArtwork(t);if(!urls.has(t.id))urls.set(t.id,URL.createObjectURL(t.file));audio.src=urls.get(t.id);$('now').textContent=t.name;$('by').textContent=t.artist;audio.play().catch(()=>{})}
+ current=t;syncMiniArtwork(t);if(!urls.has(t.id))urls.set(t.id,t.url||URL.createObjectURL(t.file));audio.src=urls.get(t.id);$('now').textContent=t.name;$('by').textContent=t.artist;audio.play().catch(()=>{})}
 function move(n){let q=queue.length?queue:all(),i=q.findIndex(t=>t.id===current?.id);if(!q.length)return;advancing=true;try{play(q[(i+n+q.length)%q.length])}finally{advancing=false}}
 $('play').onclick=()=>{if(!current){let first=all()[0];if(first)play(first);else $('now').textContent='Nenhuma música publicada';return}if(audio.paused)audio.play().catch(()=>{});else audio.pause()};$('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);audio.onended=()=>move(1);
 audio.onplay=()=>{document.body.classList.add('playing');$('play').textContent='Ⅱ'};audio.onpause=()=>{document.body.classList.remove('playing');$('play').textContent='▶'};
@@ -1167,5 +1181,22 @@ function addAccountChoice(){
 const persistProfilesBeforeAvatar=persistProfiles;
 persistProfiles=function(){persistProfilesBeforeAvatar();refreshTopAvatar()};
 refreshTopAvatar();
+</script>
+
+<script>
+const recoverButton=element('button','','Recuperar músicas deste navegador');
+$('publish').parentElement.append(recoverButton);
+recoverButton.onclick=async()=>{
+ const p=profiles[activeProfile];
+ if(p?.kind!=='Cantor'){alert('Entre no perfil de artista.');return}
+ if(!confirm('Publicar no servidor as músicas antigas deste navegador com o nome artístico atual?'))return;
+ try{
+  const d=await db();
+  const old=await new Promise((resolve,reject)=>{let r=d.transaction('tracks').objectStore('tracks').getAll();r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});d.close();
+  const matches=old.filter(t=>t.artist===artistName&&t.file&&!uploads.some(x=>x.id===t.id));
+  for(const t of matches)await saveTrack(t);
+  await load();alert(matches.length+' música(s) recuperada(s).');
+ }catch(e){alert(e.message||'Não foi possível recuperar.')}
+};
 </script>
 </body></html>

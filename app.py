@@ -771,16 +771,83 @@ chat = load_chat()
 PLANS = {"solo": ("Solo", "4,67"), "duo": ("Duo", "6,68"), "family": ("Família", "8,90")}
 
 
+import base64
+import binascii
+
 def music_initialize(bank):
+    with bank.database() as db:
+        bank.query(db, """CREATE TABLE IF NOT EXISTS music_tracks (
+            id TEXT PRIMARY KEY, nome TEXT NOT NULL, artista TEXT NOT NULL,
+            dono TEXT NOT NULL, imagem TEXT NOT NULL, audio TEXT NOT NULL, mime TEXT NOT NULL)""")
+        bank.query(db, """CREATE TABLE IF NOT EXISTS music_albums (
+            id TEXT PRIMARY KEY, nome TEXT NOT NULL, artista TEXT NOT NULL,
+            imagem TEXT NOT NULL, faixas TEXT NOT NULL)""")
     bank.SHOP["music-solo"] = ("FlopMusic Solo", 550, ["Único"])
 
 def music_get(handler, url, bank):
+    q = parse_qs(url.query)
+    if url.path == "/api/music/faixas":
+        with bank.database() as db:
+            rows = bank.query(db, "SELECT id,nome,artista,imagem FROM music_tracks ORDER BY nome").fetchall()
+        handler.reply(200, [{"id":r[0],"name":r[1],"artist":r[2],"image":r[3],"url":"/api/music/audio?id="+r[0]} for r in rows])
+        return True
+    if url.path == "/api/music/audio":
+        with bank.database() as db:
+            row = bank.query(db, "SELECT audio,mime FROM music_tracks WHERE id=?", (q.get("id", [""])[0],)).fetchone()
+        if not row:
+            handler.reply(404, {"erro":"Faixa não encontrada."})
+        else:
+            handler.reply(200, base64.b64decode(row[0]), row[1])
+        return True
+    if url.path == "/api/music/albuns":
+        with bank.database() as db:
+            rows = bank.query(db, "SELECT id,nome,artista,imagem,faixas FROM music_albums").fetchall()
+        handler.reply(200, [{"id":r[0],"name":r[1],"artist":r[2],"image":r[3],"tracks":json.loads(r[4])} for r in rows])
+        return True
     if url.path in ("/music", "/music/"):
         handler.reply(200, (bank.ROOT / "flopmusic.html").read_bytes(), "text/html; charset=utf-8")
         return True
     return False
 
 def music_post(handler, url, bank):
+    if url.path in ("/api/music/publicar", "/api/music/album"):
+        try:
+            size = int(handler.headers.get("Content-Length", "0"))
+            if not 0 < size <= 52_000_000: raise ValueError("Arquivo muito grande.")
+            data = json.loads(handler.rfile.read(size))
+            ident = str(data.get("id", ""))
+            name = str(data.get("name", "")).strip()[:160]
+            artist = str(data.get("artist", "")).strip()[:100]
+            image = str(data.get("image", ""))
+            if not ident or len(ident)>100 or not name or not artist or len(image)>7_000_000:
+                raise ValueError("Confira os dados da publicação.")
+            if url.path == "/api/music/publicar":
+                audio = str(data.get("audio", ""))
+                if not audio.startswith("data:") or ";base64," not in audio:
+                    raise ValueError("Áudio inválido.")
+                header, encoded = audio.split(",", 1)
+                mime = header[5:].split(";")[0]
+                if not mime.startswith("audio/"): mime = "audio/mpeg"
+                raw = base64.b64decode(encoded, validate=True)
+                if not raw or len(raw)>32_000_000: raise ValueError("O áudio deve ter até 32 MB.")
+                with bank.LOCK, bank.database() as db:
+                    bank.query(db, """INSERT INTO music_tracks (id,nome,artista,dono,imagem,audio,mime)
+                        VALUES (?,?,?,?,?,?,?) ON CONFLICT (id) DO NOTHING""",
+                        (ident,name,artist,str(data.get("owner",""))[:100],image,encoded,mime))
+            else:
+                tracks = data.get("tracks", [])
+                if not isinstance(tracks,list) or not tracks or len(tracks)>100:
+                    raise ValueError("Selecione as faixas do álbum.")
+                with bank.LOCK, bank.database() as db:
+                    bank.query(db, """INSERT INTO music_albums (id,nome,artista,imagem,faixas)
+                        VALUES (?,?,?,?,?) ON CONFLICT (id) DO NOTHING""",
+                        (ident,name,artist,image,json.dumps(tracks)))
+            handler.reply(200, {"ok":True})
+        except (ValueError, TypeError, binascii.Error) as exc:
+            handler.reply(400, {"erro":str(exc)})
+        except Exception:
+            handler.reply(500, {"erro":"Não foi possível publicar."})
+        return True
     if url.path != "/api/music/comprar":
         return False
     try:
